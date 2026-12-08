@@ -12,7 +12,7 @@ compiles Bioconductor releases to WebAssembly, and the hosting that serves them.
 | Build | The Docker Compose stack in this repository, on a build host or through the reusable workflow |
 | Published to | Jetstream2 object storage, `js2:/webr/<release>` |
 | Served from | k3s with Traefik and cert-manager, namespaces `webr` and `webr-repl`, templates in [`deploy/`](../deploy/) |
-| webR for new builds | `v0.6.0`, R 4.6: Bioconductor 3.23 and 3.24 |
+| webR for new builds | `v0.6.1`, R 4.6: Bioconductor 3.23 and 3.24 |
 | Depends on | bioconductor.org sources, the `ghcr.io/r-wasm/webr` image, object storage, Posit Package Manager and Docker Hub at server start, `webr.r-wasm.org` |
 
 ## Pages

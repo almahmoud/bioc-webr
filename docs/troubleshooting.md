@@ -19,7 +19,7 @@ Confirm the diagnosis:
 
 ```bash
 docker run --rm -v "$PWD/out:/site" -v bioc-webr_rlib:/vol \
-  --entrypoint Rscript ghcr.io/r-wasm/webr:v0.6.0 -e \
+  --entrypoint Rscript ghcr.io/r-wasm/webr:v0.6.1 -e \
   'for (d in c("/site/x", "/vol/x")) cat(d, tryCatch({fs::dir_create(d); unlink(d, recursive = TRUE); "ok"}, error = conditionMessage), "\n")'
 ```
 

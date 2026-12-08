@@ -21,7 +21,7 @@ services:
     # Carries the Emscripten toolchain and the native R driver; ships rwasm
     # from v0.6.0. Pinned because a webR release fixes the ABI of every .wasm
     # it produces - see docs/operations.md.
-    image: ghcr.io/r-wasm/webr:${WEBR_VERSION:-v0.6.0}
+    image: ghcr.io/r-wasm/webr:${WEBR_VERSION:-v0.6.1}
 
     environment:
       BIOC_VERSION: ${BIOC_VERSION}

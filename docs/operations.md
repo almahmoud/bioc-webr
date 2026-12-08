@@ -7,7 +7,7 @@ them. Update procedures and their cadence are in [updating.md](updating.md).
 
 | Pin | Where | Current | Why it matters |
 |---|---|---|---|
-| `WEBR_VERSION` | `.env` | `v0.6.0` | **The compatibility contract.** See below |
+| `WEBR_VERSION` | `.env` | `v0.6.1` | **The compatibility contract.** See below |
 | `BIOC_VERSION` | `.env` | per build | The only real input |
 | `RCLONE_VERSION` | `.env` | `1.71` | Publishing only |
 | `NGINX_VERSION` | `.env` | `1.29-alpine` | Local preview only |

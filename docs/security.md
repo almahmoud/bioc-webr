@@ -27,7 +27,7 @@ This is the trust model of any binary distribution.
 | rwasm's `webr-remotes` | GitHub refs to webR-patched forks | HTTPS only |
 | `ghcr.io/r-wasm/webr` | Toolchain and rwasm itself | Tag pin, not digest |
 
-**The image is pinned by tag, not by digest.** `ghcr.io/r-wasm/webr:v0.6.0`
+**The image is pinned by tag, not by digest.** `ghcr.io/r-wasm/webr:v0.6.1`
 could in principle be repushed. Pinning by digest would close that, at the cost
 of a less readable pin and a manual step on every upgrade. For a stronger
 guarantee:

@@ -39,7 +39,7 @@ from the Actions tab fails at the Publish step.
 | Input | Default | Notes |
 |---|---|---|
 | `bioc_version` | *required* | e.g. `3.24` |
-| `webr_version` | `v0.6.0` | Fixes the wasm ABI — see [operations.md](operations.md#webr_version-is-not-a-preference) |
+| `webr_version` | `v0.6.1` | Fixes the wasm ABI — see [operations.md](operations.md#webr_version-is-not-a-preference) |
 | `packages` | `''` | Subset build. Output is marked `INCOMPLETE` and cannot be published |
 | `build_jobs` | `2` | R's `Ncpus` for the build driver. rwasm compiles packages one at a time |
 | `publish` | `false` | Requires `rclone_remote` and the `rclone_config` secret |
