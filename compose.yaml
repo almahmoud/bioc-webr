@@ -43,6 +43,8 @@ services:
 
     volumes:
       - ./scripts:/opt/bioc-webr/scripts:ro
+      # The release page template that make_index.sh renders into index.html.
+      - ./site:/opt/bioc-webr/site:ro
       - repo:/repo
       # Logs are small and wanted without starting a container.
       - ${OUT_DIR:-./out}/${BIOC_VERSION}/logs:/logs

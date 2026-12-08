@@ -113,6 +113,8 @@ scripts/
 .github/workflows/
   build.yml               reusable workflow. Calls the same compose services
   lint.yml                static checks on pull requests
+site/
+  release.html            template for each release's index.html
 demo/                     browser demo page
 deploy/                   Kubernetes templates serving the published releases
 docs/                     you are here
@@ -146,6 +148,18 @@ mistakes:
   published tree lives under `<RCLONE_REMOTE>/<version>/`.
 
 `verify_site.sh` checks both. If you change the format, change the check.
+
+`index.html` is [`site/release.html`](../site/release.html) with
+`@BIOC_VERSION@` and `@R_VERSION@` replaced. `make_index.sh` accepts only
+version numbers such as `3.24` and `4.6` for both, because it substitutes them
+unescaped. The page fetches the package index relative to itself, so check a
+change over HTTP: regenerate the index of a built tree and serve it.
+
+```bash
+docker compose run --rm --entrypoint bash build -c 'bash scripts/make_index.sh "$SITE_DIR"'
+docker compose --profile serve up serve
+# -> http://localhost:8080/
+```
 
 ### Changing the publishability rules
 

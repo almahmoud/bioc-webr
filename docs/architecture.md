@@ -21,7 +21,7 @@ https://bioconductor.org/packages/3.23/bioc/     source packages
   ├── src/contrib/                               source tarballs
   ├── bin/emscripten/contrib/4.6/                .tgz wasm binaries + PACKAGES
   ├── pathlist                                   every file, one per line
-  ├── index.html                                 browsable listing
+  ├── index.html                                 searchable package listing
   └── BUILDINFO                                  provenance
       │
       │  verify  →  rclone sync
@@ -175,7 +175,16 @@ rebuilding. See [operations.md](operations.md).
   rebuilds diff cleanly. It lists itself but not `index.html`. The hosting
   init container reads it (see [Hosting](#hosting)), so changing its shape is a
   decision rather than a cleanup.
-- `index.html`: one link per `pathlist` entry, HTML-escaped.
+- `index.html`: [`site/release.html`](../site/release.html) with the release
+  and the R version substituted; `make_index.sh` takes the R version from the
+  one directory under `bin/emscripten/contrib/` and fails if there is not
+  exactly one. In the browser the page reads the release's binary `PACKAGES`
+  index and lists every package with its version, dependencies, whether it is
+  installable from webR, and a link that opens it in the console on the
+  landing page. A package is installable when every package in its `Depends`
+  and `Imports`, followed recursively, is in the release, in
+  `repo.r-wasm.org` or part of R; `webr::install()` follows the same two
+  fields.
 
 `BUILDINFO` records the release, the source URL, the rwasm version, the build
 image's R version, the package count, the build time and whether the build was
@@ -270,6 +279,8 @@ console does not start; see [deployment.md](deployment.md#known-limitations).
 - Traefik as the ingress controller, and cert-manager with a ClusterIssuer that
   can validate the hostnames. Bioconductor's issuer answers DNS-01 challenges,
   which needs API access to the zone's authoritative DNS provider.
+- `repo.r-wasm.org`, whose `PACKAGES.gz` index each release page reads to
+  decide which packages are installable.
 - `webr.r-wasm.org`, which serves webR to the REPL page and to
   [`demo/`](../demo/).
 

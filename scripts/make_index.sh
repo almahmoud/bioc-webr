@@ -8,6 +8,9 @@
 # because the published tree lives under <remote>/<version>/ and the listing
 # is consumed relative to the bucket root.
 #
+# `index.html` is site/release.html rendered for this release and the R
+# version under bin/emscripten/contrib/ (RELEASE_TEMPLATE overrides the path).
+#
 # `pathlist` is generated before `index.html`, so the listing contains
 # `pathlist` but not `index.html`. Consumers may depend on that shape.
 
@@ -18,6 +21,34 @@ SITE_DIR="${1:?usage: make_index.sh <site_dir>}"
 
 if [ ! -d "$SITE_DIR" ]; then
   echo "error: $SITE_DIR does not exist" >&2
+  exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATE="${RELEASE_TEMPLATE:-${SCRIPT_DIR}/../site/release.html}"
+
+if [ ! -s "$TEMPLATE" ]; then
+  echo "error: release page template $TEMPLATE not found" >&2
+  exit 1
+fi
+
+# The values are substituted into HTML and JSON unescaped, so only
+# dotted version numbers are accepted.
+if [[ ! "$BIOC_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
+  echo "error: BIOC_VERSION '$BIOC_VERSION' is not a release number such as 3.24" >&2
+  exit 1
+fi
+
+shopt -s nullglob
+R_DIRS=("${SITE_DIR}"/bin/emscripten/contrib/*/)
+shopt -u nullglob
+if [ ${#R_DIRS[@]} -ne 1 ]; then
+  echo "error: expected one R version directory under ${SITE_DIR}/bin/emscripten/contrib/, found ${#R_DIRS[@]}" >&2
+  exit 1
+fi
+R_VERSION="$(basename "${R_DIRS[0]}")"
+if [[ ! "$R_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
+  echo "error: ${R_DIRS[0]} is not named after an R version such as 4.6" >&2
   exit 1
 fi
 
@@ -47,31 +78,14 @@ cat "$TMPLIST" > "$PATHLIST"
 COUNT=$(wc -l < "$PATHLIST" | tr -d ' ')
 echo "  ${COUNT} paths"
 
-echo "Generating ${INDEX}"
-{
-  cat <<'HTML'
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Path Index</title>
-</head>
-<body>
-HTML
+echo "Generating ${INDEX} (Bioconductor ${BIOC_VERSION}, R ${R_VERSION})"
+sed -e "s/@BIOC_VERSION@/${BIOC_VERSION}/g" \
+    -e "s/@R_VERSION@/${R_VERSION}/g" \
+    "$TEMPLATE" > "$INDEX"
 
-  while IFS= read -r line; do
-    # Escape & first, or the entities introduced below get double-escaped.
-    esc=${line//&/&amp;}
-    esc=${esc//</&lt;}
-    esc=${esc//>/&gt;}
-    esc=${esc//\"/&quot;}
-    printf '<a href="%s">%s</a><br>\n' "$esc" "$esc"
-  done < "$PATHLIST"
-
-  cat <<'HTML'
-</body>
-</html>
-HTML
-} > "$INDEX"
+if grep -q '@[A-Z_][A-Z_]*@' "$INDEX"; then
+  echo "error: ${INDEX} still contains a placeholder" >&2
+  exit 1
+fi
 
 echo "  ${INDEX} written"

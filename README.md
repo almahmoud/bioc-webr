@@ -29,7 +29,7 @@ where the platform binaries would normally be:
 <bioc-version>/
 ├── src/contrib/                        source tarballs
 ├── bin/emscripten/contrib/<r-version>/ .tgz WebAssembly binaries + PACKAGES
-├── index.html                          browsable listing
+├── index.html                          searchable package listing
 ├── pathlist                            every file, one path per line
 └── BUILDINFO                           what produced this tree
 ```

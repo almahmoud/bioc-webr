@@ -1,0 +1,574 @@
+<!doctype html>
+<!--
+  Package page for one published release, served as /<release>/index.html.
+  scripts/make_index.sh and scripts/publish_pages.sh render it by replacing
+  @BIOC_VERSION@ and @R_VERSION@; everything else happens in the browser.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Bioconductor @BIOC_VERSION@ packages for webR</title>
+<meta name="description" content="WebAssembly builds of the Bioconductor @BIOC_VERSION@ packages, installable from webR.">
+<script>
+  // The server also answers /<release> without the slash, where every
+  // relative URL on this page would resolve one directory too high.
+  if (/^https?:$/.test(location.protocol) && !/(\/|\.html?)$/.test(location.pathname)) {
+    location.replace(location.origin + location.pathname + '/' + location.search + location.hash);
+  }
+</script>
+<script type="application/json" id="release-data">{"release":"@BIOC_VERSION@","r":"@R_VERSION@"}</script>
+<style>
+  :root {
+    --paper:#ffffff; --sunk:#f3f6f9; --ink:#14202e; --muted:#566779; --line:#dde4eb;
+    --control:#7d8da0; --blue:#156da8; --blue-ink:#ffffff; --green:#3b7a1c; --red:#b42318; --row:#f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#0d131b; --sunk:#131c27; --ink:#e3eaf2; --muted:#93a3b6; --line:#243243;
+      --control:#5b6f86; --blue:#52aae4; --blue-ink:#06121c; --green:#90c65c; --red:#f39c90; --row:#111923;
+    }
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  code, pre, kbd { font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace; }
+  a { color:var(--blue); text-underline-offset:.16em; }
+  a:hover { text-decoration-thickness:2px; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .wrap { max-width:72rem; margin:0 auto; padding:0 1.25rem; }
+  .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+  header.site { border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; gap:.5rem 1.5rem; min-height:3.5rem; flex-wrap:wrap; padding-block:.5rem; }
+  .mark { font-weight:700; color:var(--ink); text-decoration:none; letter-spacing:-.01em; }
+  .mark span { color:var(--muted); font-weight:500; }
+  .bar nav { margin-left:auto; display:flex; gap:1.25rem; flex-wrap:wrap; font-size:.9375rem; }
+  .bar nav a { color:var(--muted); text-decoration:none; }
+  .bar nav a:hover { color:var(--ink); text-decoration:underline; }
+
+  h1 { font-size:clamp(2rem,1.5rem + 2vw,2.75rem); line-height:1.1; letter-spacing:-.025em; margin:2.5rem 0 .6rem; }
+  h2 { font-size:1.25rem; line-height:1.3; letter-spacing:-.01em; margin:0 0 .75rem; }
+  .summary { font-size:1.125rem; color:var(--muted); max-width:44em; margin:0; }
+  .summary strong { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+  section { margin-top:2.75rem; }
+
+  .snippets { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); }
+  @media (min-width:62rem) { .snippets { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  figure { margin:0; }
+  figcaption { font-size:.875rem; color:var(--muted); margin-bottom:.4rem; display:flex; align-items:baseline; gap:.75rem; }
+  figcaption button { margin-left:auto; }
+  pre.code {
+    margin:0; padding:.85rem 1rem; background:var(--sunk); border:1px solid var(--line);
+    border-radius:6px; overflow-x:auto; font-size:.8125rem; line-height:1.6;
+  }
+  button.copy {
+    font:inherit; font-size:.8125rem; color:var(--muted); background:none; border:0;
+    padding:.1rem .25rem; cursor:pointer; text-decoration:underline; text-underline-offset:.16em;
+  }
+  button.copy:hover { color:var(--ink); }
+
+  .tools { display:flex; flex-wrap:wrap; align-items:end; gap:.75rem 1.25rem; margin-bottom:1rem; }
+  .field { display:flex; flex-direction:column; gap:.3rem; font-size:.875rem; color:var(--muted); }
+  .field.grow { flex:1 1 18rem; max-width:32rem; }
+  input[type=search], select {
+    font:inherit; font-size:1rem; color:var(--ink); background:var(--paper);
+    border:1px solid var(--control); border-radius:6px; padding:.5rem .7rem; min-height:2.6rem;
+  }
+  input[type=search]:focus, select:focus { border-color:var(--blue); }
+  #count { margin:0 0 0 auto; font-size:.875rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .note { font-size:.875rem; color:var(--muted); margin:0 0 1rem; max-width:48em; }
+  .note.error { color:var(--red); }
+
+  table { width:100%; border-collapse:collapse; font-size:.9375rem; }
+  thead th {
+    text-align:left; font-size:.8125rem; font-weight:600; color:var(--muted);
+    padding:.5rem .75rem; border-bottom:1px solid var(--ink);
+    position:sticky; top:0; background:var(--paper); z-index:1;
+  }
+  tbody th, tbody td { padding:.55rem .75rem; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; }
+  tbody tr:hover { background:var(--row); }
+  tbody th { font-weight:600; white-space:nowrap; }
+  tbody th a { color:var(--ink); text-decoration:none; }
+  tbody th a:hover { color:var(--blue); text-decoration:underline; }
+  td.ver { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--muted); }
+  td.deps { color:var(--muted); font-size:.875rem; min-width:14rem; }
+  td.deps strong { color:var(--red); font-weight:650; }
+  td.ok { white-space:nowrap; font-size:.875rem; }
+  td.ok .yes { color:var(--green); font-weight:600; }
+  td.ok .no { color:var(--ink); font-weight:600; }
+  td.ok .why { display:block; color:var(--muted); font-size:.8125rem; white-space:normal; max-width:14rem; }
+  td.ok .unknown, td.ok .pending { color:var(--muted); }
+  td.try { white-space:nowrap; text-align:right; }
+  td.try a { font-size:.875rem; font-weight:600; }
+  .col-try { text-align:right; }
+  #empty { padding:1.5rem .75rem; color:var(--muted); margin:0; }
+
+  @media (max-width:44rem) {
+    thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    table, tbody { display:block; }
+    tbody tr {
+      display:grid; grid-template-columns:1fr auto; gap:.15rem .75rem;
+      padding:.75rem 0; border-bottom:1px solid var(--line);
+    }
+    tbody th, tbody td { display:block; padding:0; border:0; }
+    tbody td.ver { grid-column:2; grid-row:1; text-align:right; }
+    tbody td.deps { grid-column:1 / -1; min-width:0; }
+    tbody td.ok { grid-column:1; }
+    tbody td.ok .why { max-width:none; }
+    tbody td.try { grid-column:2; }
+  }
+
+  .files { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:.5rem 1.75rem; }
+  .files li span { color:var(--muted); font-size:.875rem; }
+  footer { margin-top:4rem; border-top:1px solid var(--line); padding:1.5rem 0 3rem; color:var(--muted); font-size:.875rem; }
+  footer p { margin:0; max-width:52em; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="mark" href="/">Bioconductor <span>for webR</span></a>
+    <nav aria-label="Site">
+      <a href="/">All releases</a>
+      <a href="https://bioconductor.org/packages/@BIOC_VERSION@/">Bioconductor @BIOC_VERSION@ on bioconductor.org</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Bioconductor @BIOC_VERSION@</h1>
+  <p class="summary" id="summary">
+    WebAssembly builds for R <strong>@R_VERSION@</strong>, loaded by webR
+    <strong id="s-webr">for R @R_VERSION@</strong>.
+    <span id="s-count">Loading the package index.</span>
+  </p>
+
+  <section aria-labelledby="install-h">
+    <h2 id="install-h">Install a package</h2>
+    <div class="snippets">
+      <figure>
+        <figcaption><span>In R, in a webR session</span><button type="button" class="copy" data-copy="snip-r">Copy</button></figcaption>
+        <pre class="code" id="snip-r"></pre>
+      </figure>
+      <figure>
+        <figcaption><span>In JavaScript, on a web page</span><button type="button" class="copy" data-copy="snip-js">Copy</button></figcaption>
+        <pre class="code" id="snip-js"></pre>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="pk-h">
+    <h2 id="pk-h">Packages</h2>
+    <div class="tools">
+      <div class="field grow">
+        <label for="q">Package name</label>
+        <input id="q" type="search" placeholder="Filter by name" autocomplete="off" spellcheck="false" disabled>
+      </div>
+      <div class="field">
+        <label for="show">Show</label>
+        <select id="show" disabled>
+          <option value="all">All packages</option>
+          <option value="yes">Installable</option>
+          <option value="no">Not installable</option>
+        </select>
+      </div>
+      <p id="count" role="status"></p>
+    </div>
+    <p class="note" id="cran-note">
+      Installable means every package in its Depends and Imports, followed
+      recursively, is in this repository, in
+      <a href="https://repo.r-wasm.org/">repo.r-wasm.org</a>, or part of R.
+      Packages in bold are missing or not installable themselves.
+    </p>
+    <div class="table-wrap">
+      <table id="pk">
+        <caption class="vh">Packages in Bioconductor @BIOC_VERSION@ for webR</caption>
+        <thead>
+          <tr>
+            <th scope="col">Package</th>
+            <th scope="col">Version</th>
+            <th scope="col">Dependencies</th>
+            <th scope="col">Installable</th>
+            <th scope="col" class="col-try"><span class="vh">Console</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="empty" hidden></p>
+  </section>
+
+  <section aria-labelledby="files-h">
+    <h2 id="files-h">Repository files</h2>
+    <ul class="files">
+      <li><a id="l-bin" href="./bin/emscripten/contrib/@R_VERSION@/PACKAGES">Binary package index</a> <span>bin/emscripten/contrib/@R_VERSION@/</span></li>
+      <li><a href="./src/contrib/PACKAGES">Source package index</a> <span>src/contrib/</span></li>
+      <li><a href="./pathlist">pathlist</a> <span>every file in this release</span></li>
+      <li id="l-buildinfo" hidden><a href="./BUILDINFO">BUILDINFO</a> <span>how this tree was built</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>
+      Compiled from the <a href="https://bioconductor.org/packages/@BIOC_VERSION@/bioc/">Bioconductor @BIOC_VERSION@ sources</a>
+      for <a href="https://docs.r-wasm.org/webr/latest/">webR</a>. CRAN dependencies install from
+      <a href="https://repo.r-wasm.org/">repo.r-wasm.org</a>.
+    </p>
+  </div>
+</footer>
+
+<script type="module">
+// webR release that loads binaries built for each R minor version. Keep in
+// step with the same table in site/index.html.
+const WEBR_FOR_R = { '4.3': 'v0.3.3', '4.4': 'v0.4.4', '4.5': 'v0.5.9', '4.6': 'v0.6.1' };
+
+// Packages that ship with R in webR; never fetched from a repository.
+const BASE_PACKAGES = new Set([
+  'base', 'compiler', 'datasets', 'graphics', 'grDevices', 'grid', 'methods',
+  'parallel', 'splines', 'stats', 'stats4', 'tools', 'utils', 'webr',
+]);
+
+const CRAN_REPO = 'https://repo.r-wasm.org';
+const PUBLIC_ORIGIN = 'https://webr.bioconductor.org';
+
+function parseDCF(text) {
+  const records = [];
+  let rec = null;
+  let key = null;
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) {
+      if (rec) records.push(rec);
+      rec = null;
+      key = null;
+    } else if (/^[ \t]/.test(line)) {
+      if (rec && key) rec[key] += ' ' + line.trim();
+    } else {
+      const i = line.indexOf(':');
+      if (i < 1) continue;
+      rec ??= {};
+      key = line.slice(0, i).trim();
+      rec[key] = line.slice(i + 1).trim();
+    }
+  }
+  if (rec) records.push(rec);
+  return records;
+}
+
+function depNames(field) {
+  if (!field) return [];
+  return field
+    .replace(/\([^)]*\)/g, '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s && s !== 'R');
+}
+
+// name -> { hard: Depends + Imports, all: Depends + Imports + LinkingTo, version }
+function indexPackages(records) {
+  const map = new Map();
+  for (const r of records) {
+    if (!r.Package || map.has(r.Package)) continue;
+    const hard = [...new Set([...depNames(r.Depends), ...depNames(r.Imports)])];
+    const all = [...new Set([...hard, ...depNames(r.LinkingTo)])];
+    map.set(r.Package, { version: r.Version ?? '', hard, all });
+  }
+  return map;
+}
+
+// Compares R versions such as 1.2-3 part by part, as package_version() does.
+function compareVersions(a, b) {
+  const pa = a.split(/[.-]/).map(Number);
+  const pb = b.split(/[.-]/).map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+// webr::install() follows Depends and Imports only. Of a package listed in more
+// than one repository it takes the highest version, and between equal versions
+// the one in the first repository.
+function installability(repos) {
+  const memo = new Map();
+  const visiting = new Set();
+  const lookup = (n) => {
+    let best = null;
+    for (const repo of repos) {
+      const e = repo.get(n);
+      if (e && (!best || compareVersions(e.version, best.version) > 0)) best = e;
+    }
+    return best;
+  };
+  function visit(name) {
+    if (BASE_PACKAGES.has(name)) return { ok: true, missing: [] };
+    if (memo.has(name)) return memo.get(name);
+    const entry = lookup(name);
+    if (!entry) {
+      const res = { ok: false, missing: [name] };
+      memo.set(name, res);
+      return res;
+    }
+    if (visiting.has(name)) return { ok: true, missing: [] };
+    visiting.add(name);
+    const missing = new Set();
+    for (const d of entry.hard) for (const m of visit(d).missing) missing.add(m);
+    visiting.delete(name);
+    const res = { ok: missing.size === 0, missing: [...missing].sort() };
+    memo.set(name, res);
+    return res;
+  }
+  return visit;
+}
+
+async function fetchText(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  // A server may already have removed the gzip layer with Content-Encoding.
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).text();
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+// ---------------------------------------------------------------- page
+const $ = (id) => document.getElementById(id);
+const META = JSON.parse($('release-data').textContent);
+const REL = META.release;
+const R_MINOR = META.r;
+const WEBR = WEBR_FOR_R[R_MINOR] ?? null;
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
+const repoUrl = /^https?:$/.test(location.protocol)
+  ? new URL('./', location.href).href.replace(/\/$/, '')
+  : `${PUBLIC_ORIGIN}/${REL}`;
+
+// On a local preview the console lives at /site/ and installs from this tree.
+const tryHref = (pkg) => {
+  const q = new URLSearchParams({ release: REL, pkg });
+  if (LOCAL) q.set('repo', repoUrl + '/');
+  return (LOCAL ? '/site/?' : '/?') + q;
+};
+
+$('s-webr').textContent = WEBR ?? `for R ${R_MINOR}`;
+if (!WEBR) $('s-webr').after(' (no webR release is listed for this R version)');
+
+function showSnippets(pkg) {
+  const repos = [repoUrl, CRAN_REPO];
+  $('snip-r').textContent =
+    `webr::install("${pkg}", repos = c(\n` +
+    repos.map((r) => `  "${r}"`).join(',\n') + '\n))';
+  const webr = WEBR ?? '<webR version>';
+  // webR 0.3 passes `repos` to webr::install() as one string, so a second
+  // repository needs the R call.
+  const install = webr.startsWith('v0.3.')
+    ? `await webR.evalRVoid(\`webr::install("${pkg}", repos = c(\n` +
+      repos.map((r) => `  "${r}"`).join(',\n') + '\n))`);'
+    : `await webR.installPackages(['${pkg}'], {\n  repos: [\n` +
+      repos.map((r) => `    '${r}'`).join(',\n') + ',\n  ],\n});';
+  $('snip-js').textContent =
+    `import { WebR } from 'https://webr.r-wasm.org/${webr}/webr.mjs';\n\n` +
+    `const webR = new WebR();\nawait webR.init();\n${install}`;
+}
+
+for (const btn of document.querySelectorAll('button.copy')) {
+  btn.addEventListener('click', async () => {
+    const text = $(btn.dataset.copy).textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren($(btn.dataset.copy));
+      btn.textContent = 'Selected';
+    }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+  });
+}
+
+fetch('./BUILDINFO', { method: 'HEAD' })
+  .then((r) => { if (r.ok) $('l-buildinfo').hidden = false; })
+  .catch(() => {});
+
+const tbody = document.querySelector('#pk tbody');
+const qEl = $('q');
+const showEl = $('show');
+const countEl = $('count');
+const emptyEl = $('empty');
+let rows = [];
+
+function renderDeps(td, deps, bad) {
+  td.replaceChildren();
+  deps.forEach((d, i) => {
+    if (i) td.append(', ');
+    if (bad?.has(d)) {
+      const s = document.createElement('strong');
+      s.textContent = d;
+      s.title = `${d} is missing or not installable`;
+      td.append(s);
+    } else {
+      td.append(d);
+    }
+  });
+}
+
+function setOk(td, state, missing = []) {
+  const label = { yes: 'Yes', no: 'No', unknown: 'Unknown', pending: 'Checking' }[state];
+  const s = document.createElement('span');
+  s.className = state;
+  s.textContent = label;
+  td.replaceChildren(s);
+  if (state === 'no' && missing.length) {
+    const why = document.createElement('span');
+    why.className = 'why';
+    const shown = missing.slice(0, 3).join(', ');
+    why.textContent = `needs ${shown}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}`;
+    td.append(why);
+  }
+}
+
+function renderTable(pkgs) {
+  const frag = document.createDocumentFragment();
+  for (const [name, info] of pkgs) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    const a = document.createElement('a');
+    a.href = `https://bioconductor.org/packages/${REL}/${encodeURIComponent(name)}`;
+    a.textContent = name;
+    th.append(a);
+
+    const ver = document.createElement('td');
+    ver.className = 'ver';
+    ver.textContent = info.version;
+
+    const deps = document.createElement('td');
+    deps.className = 'deps';
+    renderDeps(deps, info.all);
+
+    const ok = document.createElement('td');
+    ok.className = 'ok';
+    setOk(ok, 'pending');
+
+    const tryTd = document.createElement('td');
+    tryTd.className = 'try';
+    if (WEBR) {
+      const t = document.createElement('a');
+      t.href = tryHref(name);
+      t.textContent = 'Try';
+      t.setAttribute('aria-label', `Try ${name} in the browser console`);
+      tryTd.append(t);
+    }
+
+    tr.append(th, ver, deps, ok, tryTd);
+    frag.append(tr);
+    rows.push({ name, key: name.toLowerCase(), info, tr, deps, ok, state: 'pending' });
+  }
+  tbody.replaceChildren(frag);
+}
+
+function applyFilter() {
+  const q = qEl.value.trim().toLowerCase();
+  const show = showEl.value;
+  let n = 0;
+  for (const r of rows) {
+    const visible = (!q || r.key.includes(q)) && (show === 'all' || r.state === show);
+    r.tr.hidden = !visible;
+    if (visible) n++;
+  }
+  countEl.textContent = n === rows.length
+    ? `${rows.length} packages`
+    : `${n} of ${rows.length} packages`;
+  emptyEl.hidden = n > 0;
+  if (!n) {
+    emptyEl.textContent = q
+      ? `No package name contains “${qEl.value.trim()}”.`
+      : 'No packages match this filter.';
+  }
+  const params = new URLSearchParams(location.search);
+  if (q) params.set('q', qEl.value.trim()); else params.delete('q');
+  const qs = params.toString();
+  history.replaceState(null, '', qs ? `?${qs}` : location.pathname + location.hash);
+}
+
+qEl.addEventListener('input', applyFilter);
+showEl.addEventListener('change', applyFilter);
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    qEl.focus();
+  }
+});
+
+async function checkInstallable(bioc) {
+  // webR 0.3 reads repo.r-wasm.org's R 4.3 packages from contrib/4.3.3.
+  const cranDir = R_MINOR === '4.3' ? '4.3.3' : R_MINOR;
+  let cran;
+  try {
+    if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot decompress gzip');
+    cran = indexPackages(parseDCF(await fetchText(
+      `${CRAN_REPO}/bin/emscripten/contrib/${cranDir}/PACKAGES.gz`)));
+  } catch (err) {
+    for (const r of rows) { r.state = 'unknown'; setOk(r.ok, 'unknown'); }
+    const note = $('cran-note');
+    note.classList.add('error');
+    note.textContent = `Installability is unknown: the repo.r-wasm.org index could not be loaded (${err.message}).`;
+    return;
+  }
+  const visit = installability([bioc, cran]);
+  let yes = 0;
+  for (const r of rows) {
+    const res = visit(r.name);
+    r.state = res.ok ? 'yes' : 'no';
+    if (res.ok) yes++;
+    setOk(r.ok, r.state, res.missing);
+    const bad = new Set(r.info.hard.filter((d) => !visit(d).ok));
+    if (bad.size) renderDeps(r.deps, r.info.all, bad);
+  }
+  $('s-count').textContent = `${rows.length} packages, ${yes} of them installable.`;
+  showEl.disabled = false;
+  applyFilter();
+}
+
+async function main() {
+  if (!/^\d+\.\d+$/.test(REL) || !/^\d+\.\d+$/.test(R_MINOR)) {
+    $('s-count').textContent = 'This page has not been rendered for a release.';
+    return;
+  }
+  const url = `./bin/emscripten/contrib/${R_MINOR}/PACKAGES`;
+  let bioc;
+  try {
+    bioc = indexPackages(parseDCF(await fetchText(url)));
+  } catch (err) {
+    $('s-count').textContent = '';
+    countEl.textContent = '';
+    emptyEl.hidden = false;
+    emptyEl.classList.add('note', 'error');
+    emptyEl.textContent = `The package index could not be loaded (${err.message}).`;
+    showSnippets('S4Vectors');
+    return;
+  }
+  const pkgs = [...bioc].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
+  showSnippets(bioc.has('S4Vectors') ? 'S4Vectors' : (pkgs[0]?.[0] ?? 'S4Vectors'));
+  $('s-count').textContent = `${pkgs.length} packages.`;
+  renderTable(pkgs);
+  qEl.disabled = false;
+  qEl.value = new URLSearchParams(location.search).get('q') ?? '';
+  applyFilter();
+  await checkInstallable(bioc);
+}
+
+main();
+</script>
+</body>
+</html>
