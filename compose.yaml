@@ -104,7 +104,7 @@ services:
       - "${SERVE_PORT:-8080}:80"
     volumes:
       - repo:/repo:ro
-      - ./demo:/demo:ro
+      - ./site:/site:ro
       - ./scripts/serve-nginx.conf:/etc/nginx/templates/default.conf.template:ro
     environment:
       # Substituted into the nginx template by the image's entrypoint.

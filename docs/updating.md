@@ -82,8 +82,9 @@ them.
 - the `webr_version` inputs and their fallbacks in `.github/workflows/build.yml`
 - [`examples/production.env`](examples/production.env) and the examples in
   [`examples/README.md`](examples/README.md)
-- [`demo/index.html`](../demo/index.html), together with the `BIOC_VERSION`
-  it installs from; the two must target the same R version
+- the `WEBR_FOR_R` tables in [`site/index.html`](../site/index.html) and
+  [`site/release.html`](../site/release.html), which map each R version to the
+  webR release the pages load
 
 The documentation also names the version in commands and examples. List every
 occurrence of the current version, and leave statements about what a given

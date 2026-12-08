@@ -16,7 +16,7 @@ browser.
 | | Status |
 |---|---|
 | Installing a package from the repository in a browser webR session | **verified** against 3.22 — see below |
-| A runnable HTML page demonstrating it | [`demo/`](../../demo/) — **partly verified**, see [The demo page](#the-demo-page) |
+| The R console on the landing page | [`site/index.html`](../../site/index.html) — **verified in headless Chrome**, see [The landing page and console](#the-landing-page-and-console) |
 | Using it from `webr` in Node | not written |
 | Pointing Quarto (`quarto-live`) at the repository | **written, render-verified** — see [Quarto](#quarto-quarto-live--render-verified); runtime install not run |
 | Which Bioconductor packages work under webR | **unknown** — not tested |
@@ -64,56 +64,64 @@ every `.wasm` it produces; a browser running one version is not guaranteed to
 load packages built by another. See
 [operations.md](../operations.md#webr_version-is-not-a-preference).
 
-### The demo page
+### The landing page and console
 
-[`demo/index.html`](../../demo/) is a single self-contained page that boots
-webR, installs Bioconductor packages from a published repository, and runs
-editable R with both text and plot output. No build step, no dependencies, no
-server-side anything — it needs only a static host.
+[`site/index.html`](../../site/index.html) is the page for
+`https://webr.bioconductor.org/`. It is one self-contained file: it explains
+the repositories, lists the releases, and has an R console that loads webR
+from `webr.r-wasm.org` only when a visitor presses **Try R in this page**. The
+console runs editable R with text and plot output. Before each run it installs
+every package named in a `library()`, `require()`, `requireNamespace()` or
+`pkg::` call, with `webr::install()` from the chosen release and
+`https://repo.r-wasm.org`.
 
-The page is not deployed. It is one static file and can be served from any
-static host.
+`?release=<release>&pkg=<package>` opens the console on that release, installs
+the package and loads it. The **Try** link on each release's package page,
+rendered from [`site/release.html`](../../site/release.html), uses it.
 
-#### The two pins at the top of the file
+#### The webR version for each release
+
+The console loads the webR release that matches the release's R version, from
+one table in the page:
 
 ```js
-const WEBR_VERSION = 'v0.5.9';   // ships R 4.5.1
-const BIOC_VERSION = '3.22';     // published for R 4.5
+const WEBR_FOR_R = { '4.3': 'v0.3.3', '4.4': 'v0.4.4', '4.5': 'v0.5.9', '4.6': 'v0.6.1' };
 ```
 
-These must agree on their R version, for the reason in
-[operations.md](../operations.md#webr_version-is-not-a-preference): a webR
-release fixes the ABI of every package built for it, and a mismatch fails as
-`package not available` with nothing pointing at the cause. Do not change one
-without checking the other, and do not use `latest` — it will move onto a webR
-whose R version does not match the published packages, and the page will break
-for readers with no visible error.
+`site/release.html` has the same table for its install snippets. A webR
+release fixes the ABI of every package built for it
+([operations.md](../operations.md#webr_version-is-not-a-preference)), so an
+entry names a webR release that ships that R version, never `latest`. A
+release whose R version has no entry is not offered in the console.
+
+The releases themselves are the JSON array on the line
+`<script type="application/json" id="releases">` in the page's head, one
+`{"release": ..., "r": ...}` entry per served release.
 
 #### Trying it against a local build
 
-The `serve` profile mounts `demo/` alongside the repository, so a page served
-from localhost can be pointed at a tree you just built:
+The `serve` profile mounts `site/` alongside the repository, so the console can
+install from a local build:
 
 ```bash
 docker compose run --rm build
 docker compose --profile serve up serve
 ```
 
-Then open <http://localhost:8080/demo/?repo=http://localhost:8080/>.
-
-The local build has to target the R version of the page's webR. With the pins
-above (webR `v0.5.9`, R 4.5), set `WEBR_VERSION=v0.5.9` and `BIOC_VERSION=3.22`
-in `.env` before building; the `.env.example` defaults, `v0.6.1` and 3.24,
-build for R 4.6, and the page then reports `package not available`. To test an
-R 4.6 build instead, change the page's two pins to `v0.6.1` and `3.24` while
-testing.
+Open the release page at <http://localhost:8080/> and follow a **Try** link, or
+open <http://localhost:8080/site/?release=3.23&repo=http://localhost:8080/>.
+The console loads the webR for the release named in `release`, or for the
+newest listed release when `release` names one the page does not list, so the
+local build has to target that webR's R version: the `.env.example` defaults,
+`v0.6.1` and 3.24, build for R 4.6, which the newest listed release, 3.23,
+also uses.
 
 The `?repo=` override is honoured **only** when the page is served from
 localhost. On a public page it would let a crafted link make a visitor install
 packages from an arbitrary origin.
 
-The examples in the page reference Bioconductor packages, so a subset build
-needs to include them (or edit the `EXAMPLES` array to match what you built).
+The examples in the console use `S4Vectors` and `GenomicRanges`, so a subset
+build needs to include them.
 
 #### Verification status
 
@@ -121,10 +129,22 @@ needs to include them (or edit the `EXAMPLES` array to match what you built).
 `https://webr.bioconductor.org/3.22` installs `S4Vectors` and evaluates R
 returning real output, in roughly seven seconds including the webR download.
 
-**Not verified:** this page as a whole. Specifically, the graphics path uses
-`Shelter.captureR({ captureGraphics: true })` and the `GenomicRanges` and plot
-examples have not been run. They are written from webR's documented interface.
-`captureGraphics` needs `OffscreenCanvas`, which rules out older Safari.
+**Verified (2026-12-08)** for the console, in headless Chrome 158 with the page
+opened from a local file and certificate errors ignored:
+
+- `?release=3.23&pkg=BiocGenerics` started webR `v0.6.1`, installed
+  `BiocGenerics` from 3.23 and its dependency `generics` from repo.r-wasm.org,
+  and printed `packageVersion("BiocGenerics")`.
+- The plot example drew one plot through `captureGraphics`.
+- The Genomic ranges example installed `S4Vectors`, `IRanges`, `Seqinfo` and
+  `GenomicRanges` and printed the ranges.
+- Switching the release to 3.18 started webR `v0.3.3` and ran the DataFrame
+  example with `S4Vectors` from 3.18.
+
+**Not verified:** the page served from `https://webr.bioconductor.org/`,
+Firefox and Safari, and releases 3.19 to 3.22 in the console. Plots need
+`OffscreenCanvas`; where a browser lacks it the console shows text output
+only.
 
 ### Testing against a local build
 
@@ -205,6 +225,7 @@ run in a browser.
 
 - Installing a package in a browser from the published 3.23 repository with
   webR `v0.6.0`.
-- The demo page's graphics capture and its `GenomicRanges` and plot examples.
+- The landing page served from `https://webr.bioconductor.org/`, and its
+  console in Firefox and Safari.
 - Using the repository from `webr` in Node.
 - Which Bioconductor packages are usable under webR and which fail at runtime.

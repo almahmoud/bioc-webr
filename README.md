@@ -68,7 +68,7 @@ The hosting has its own requirements, listed in
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Symptom → cause → fix |
 | [docs/security.md](docs/security.md) | What the credentials grant, the hosting's trust boundaries, and what a compiled package repository means as a supply chain |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to make a change here |
-| [demo/](demo/) | A self-contained page that installs Bioconductor packages into a browser and runs R. Not deployed |
+| [site/](site/) | The landing page for `https://webr.bioconductor.org/`, with an R console that installs Bioconductor packages into the browser, and the template for each release's package page |
 | [docs/examples/](docs/examples/) | Production configurations, and using the repository from webR |
 
 ## Status

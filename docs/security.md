@@ -129,6 +129,11 @@ implemented; it would need support in webR's installer to be useful.
 
 - `webr.bioconductor.org` serves static files from the `webr-pvc` volume. The
   server container (`httpuv::runStaticServer()`) has no credentials mounted.
+- The landing page and the release pages run in the visitor's browser. The
+  console loads webR from `webr.r-wasm.org` and installs packages from the
+  chosen release and from `repo.r-wasm.org`. Its `?repo=` override, which
+  replaces the release's repository, is honoured only when the page is served
+  from localhost.
 - The init container holds the object-storage credentials and is the only
   component that talks to object storage with them.
 - `run.webr.bioconductor.org` serves static files: a console page and

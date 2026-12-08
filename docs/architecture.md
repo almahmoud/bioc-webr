@@ -281,8 +281,8 @@ console does not start; see [deployment.md](deployment.md#known-limitations).
   which needs API access to the zone's authoritative DNS provider.
 - `repo.r-wasm.org`, whose `PACKAGES.gz` index each release page reads to
   decide which packages are installable.
-- `webr.r-wasm.org`, which serves webR to the REPL page and to
-  [`demo/`](../demo/).
+- `webr.r-wasm.org`, which serves webR to the REPL page and to the console
+  on the landing page, [`site/index.html`](../site/index.html).
 
 Known limitations of the hosting setup are listed in
 [deployment.md](deployment.md#known-limitations).

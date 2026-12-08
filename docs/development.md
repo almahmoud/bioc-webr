@@ -114,8 +114,8 @@ scripts/
   build.yml               reusable workflow. Calls the same compose services
   lint.yml                static checks on pull requests
 site/
+  index.html              landing page with the in-browser R console
   release.html            template for each release's index.html
-demo/                     browser demo page
 deploy/                   Kubernetes templates serving the published releases
 docs/                     you are here
 ```
