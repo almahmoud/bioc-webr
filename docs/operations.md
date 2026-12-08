@@ -63,7 +63,7 @@ succeeds, remove the workaround described in
 
 ```bash
 # .env
-BIOC_VERSION=3.23
+BIOC_VERSION=3.24
 BIOC_PACKAGES=            # empty - this is what makes it a full build
 ```
 

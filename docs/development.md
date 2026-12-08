@@ -14,7 +14,7 @@ cp .env.example .env
 Edit `.env`. Two lines matter to start with:
 
 ```ini
-BIOC_VERSION=3.23
+BIOC_VERSION=3.24
 HOST_UID=1000        # set to `id -u`
 HOST_GID=1000        # set to `id -g`
 ```
@@ -90,7 +90,7 @@ docker compose --profile serve up serve
 
 # Or copy it onto the host for inspection with your own tools
 docker compose --profile export run --rm export
-ls out/3.23/_site
+ls out/3.24/_site
 ```
 
 Poking around inside the volume without either:

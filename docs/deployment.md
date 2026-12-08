@@ -13,7 +13,7 @@ jobs:
   webr:
     uses: almahmoud/bioc-webr/.github/workflows/build.yml@main
     with:
-      bioc_version: '3.23'
+      bioc_version: '3.24'
       runs_on: 'self-hosted-large'
       publish: true
       rclone_remote: 'js2:/webr'
@@ -38,7 +38,7 @@ from the Actions tab fails at the Publish step.
 
 | Input | Default | Notes |
 |---|---|---|
-| `bioc_version` | *required* | e.g. `3.23` |
+| `bioc_version` | *required* | e.g. `3.24` |
 | `webr_version` | `v0.6.0` | Fixes the wasm ABI — see [operations.md](operations.md#webr_version-is-not-a-preference) |
 | `packages` | `''` | Subset build. Output is marked `INCOMPLETE` and cannot be published |
 | `build_jobs` | `2` | R's `Ncpus` for the build driver. rwasm compiles packages one at a time |
@@ -160,15 +160,16 @@ grants and how to scope it.
 Builds are not scheduled. A build is hours of compute and a publish overwrites
 a live repository, so a maintainer starts both.
 
-If you do want a scheduled build — for instance to track Bioconductor devel —
-build without publishing and let a human promote it:
+If you do want a scheduled build — for instance to rebuild the current
+release as its packages are updated — build without publishing and let a human
+promote it:
 
 ```yaml
 on:
   schedule:
     - cron: '0 2 * * 0'   # Sundays, 02:00 UTC
 jobs:
-  devel:
+  weekly:
     uses: almahmoud/bioc-webr/.github/workflows/build.yml@main
     with:
       bioc_version: '3.24'

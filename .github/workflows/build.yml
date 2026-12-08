@@ -7,7 +7,7 @@ name: Build webR repository
 #     webr:
 #       uses: almahmoud/bioc-webr/.github/workflows/build.yml@main
 #       with:
-#         bioc_version: '3.23'
+#         bioc_version: '3.24'
 #       secrets:
 #         rclone_config: ${{ secrets.RCLONE_CONFIG }}
 #
@@ -18,7 +18,7 @@ on:
   workflow_call:
     inputs:
       bioc_version:
-        description: 'Bioconductor release to build, e.g. 3.23'
+        description: 'Bioconductor release to build, e.g. 3.24'
         required: true
         type: string
       webr_version:
@@ -71,7 +71,7 @@ on:
   workflow_dispatch:
     inputs:
       bioc_version:
-        description: 'Bioconductor release to build, e.g. 3.23'
+        description: 'Bioconductor release to build, e.g. 3.24'
         required: true
         type: string
       webr_version:

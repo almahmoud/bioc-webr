@@ -8,7 +8,7 @@
 #
 # Configured entirely through the environment:
 #
-#   BIOC_VERSION    required. e.g. "3.23"
+#   BIOC_VERSION    required. e.g. "3.24"
 #   BIOC_REPO_URL   required. CRAN-like base URL for the release
 #   CRAN_URL        mirror used to install this script's own dependencies
 #   RWASM_REF       package reference for rwasm itself

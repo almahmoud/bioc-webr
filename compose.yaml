@@ -14,7 +14,7 @@
 # `export` copies it to ./out when the files are needed on the host.
 name: bioc-webr
 
-x-repo-path: &repo_path /repo/${BIOC_VERSION:?set BIOC_VERSION in .env, e.g. 3.23}/_site
+x-repo-path: &repo_path /repo/${BIOC_VERSION:?set BIOC_VERSION in .env, e.g. 3.24}/_site
 
 services:
   build:
