@@ -109,6 +109,7 @@ scripts/
   make_index.sh           generates pathlist and index.html
   verify_site.sh          decides whether a tree is publishable
   publish.sh              host-side: verify, then rclone sync
+  publish_pages.sh        host-side: render site/ and upload the pages
   serve-nginx.conf        local preview server
 .github/workflows/
   build.yml               reusable workflow. Calls the same compose services

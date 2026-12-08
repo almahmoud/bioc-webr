@@ -287,6 +287,10 @@ The templates match the running deployment, including these limitations:
   have no `pathlist`. Only 3.18's second pass fetches files. Run the
   completeness check in [operations.md](operations.md#health-checks) after
   every restart.
+- **The landing page is not copied at pod start.** The init container copies
+  each release's directory but not `<RCLONE_REMOTE>/index.html`, so
+  `https://webr.bioconductor.org/` serves the landing page only once it is
+  copied onto the volume ([operations.md](operations.md#updating-the-pages)).
 - **The server installs httpuv at startup.** `webr-container` runs
   `install.packages("httpuv")` on `rocker/r-ver:latest` before it serves, so
   every start needs Posit Package Manager (`p3m.dev`), the repository

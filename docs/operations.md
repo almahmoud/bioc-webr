@@ -246,7 +246,8 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://webr.bioconducto
 
 Expect `200` with `access-control-allow-origin: *` on the first, `200` on the
 second, and `301` to the HTTPS URL on the third. `https://webr.bioconductor.org/`
-itself answers `404`: there is no index above the releases.
+itself answers `404` until the landing page is copied onto the volume
+([Updating the pages](#updating-the-pages)).
 
 Every served release, with the R version its binaries target:
 
@@ -309,7 +310,9 @@ only at pod start and only for the releases its script names.
    kubectl -n webr rollout status deploy/webr-deployment --timeout=24h
    ```
 
-4. Run the health checks.
+4. Update the pages, so the landing page lists the release
+   ([Updating the pages](#updating-the-pages)).
+5. Run the health checks.
 
 ### Retiring a release
 
@@ -333,6 +336,8 @@ served.
    it is applied, any pod start copies the release back.
 3. To remove the release from object storage as well, delete
    `<RCLONE_REMOTE>/<release>` with `rclone purge`. This cannot be undone.
+4. Update the pages ([Updating the pages](#updating-the-pages)), so the
+   landing page stops listing the release.
 
 ### Refreshing a served release
 
@@ -345,6 +350,47 @@ kubectl -n webr rollout status deploy/webr-deployment --timeout=24h
 ```
 
 The restart has the same hours-long outage as above.
+
+### Updating the pages
+
+The landing page and each release's `index.html` are rendered from
+[`site/`](../site/). `scripts/publish.sh` uploads a release's page with the
+release. After a change to `site/`, or after serving a new release, render and
+upload every page:
+
+```bash
+scripts/publish_pages.sh --dry-run   # render into out/pages/, show what would change
+scripts/publish_pages.sh             # upload
+```
+
+The script lists each release that has a `sh copy_version.sh <release>` line
+in `deploy/20-webr.yaml` and a directory in `RCLONE_REMOTE`, with the R version
+from the one directory under its `bin/emscripten/contrib/`. It writes
+`<RCLONE_REMOTE>/index.html` and `<RCLONE_REMOTE>/<release>/index.html` with
+`rclone copyto`, deletes nothing, and uploads nothing if a release has no R
+version directory or more than one. Pages are rendered into `$OUT_DIR/pages/`
+when `OUT_DIR` is set. A site whose overlay replaces the init script sets
+`DEPLOY_TEMPLATE` to the file that holds its script.
+
+The init container copies each release's `index.html` at the next pod start,
+and does not copy the landing page
+([Known limitations](deployment.md#known-limitations)). To serve the pages
+without a restart, copy them into the running pod, once the pod serves every
+release that `deploy/20-webr.yaml` names. The copies are on `webr-pvc`: the
+landing page stays until it is deleted, and a release's page until the init
+container replaces the release's directory with the copy from object storage.
+
+```bash
+POD=$(kubectl -n webr get pod -l app=webr -o jsonpath='{.items[0].metadata.name}')
+kubectl -n webr cp out/pages/index.html "$POD":/mnt/webr-js2/index.html -c webr-container
+for f in out/pages/3.*/index.html; do
+  rel=$(basename "$(dirname "$f")")
+  kubectl -n webr cp "$f" "$POD":/mnt/webr-js2/"$rel"/index.html -c webr-container
+done
+curl -s -o /dev/null -w '%{http_code}\n' https://webr.bioconductor.org/
+```
+
+Expect `200`.
 
 ### Changing the REPL page
 

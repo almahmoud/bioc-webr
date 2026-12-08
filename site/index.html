@@ -3,10 +3,10 @@
   Landing page served at https://webr.bioconductor.org/. Static; R runs in the
   visitor's browser, and webR is downloaded only when the console starts.
 
-  The line holding the releases JSON lists the served releases. WEBR_FOR_R
-  below maps each R version to the webR release that loads binaries built for
-  it; a webR release fixes the ABI of every package built for it, so never map
-  to `latest`.
+  scripts/publish_pages.sh rewrites the line holding the releases JSON from
+  the releases named in deploy/20-webr.yaml. WEBR_FOR_R below maps each R
+  version to the webR release that loads binaries built for it; a webR release
+  fixes the ABI of every package built for it, so never map to `latest`.
 
   ?release=<release>&pkg=<package> opens the console, installs the package
   and loads it. ?repo=<url> replaces the Bioconductor repository, and is
