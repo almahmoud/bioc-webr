@@ -253,8 +253,11 @@ docker compose run --rm --entrypoint bash verify -c 'ls /repo'
 
 ### `https://webr.bioconductor.org/` answers 404
 
-Expected. The server has no index above the release directories. Check a
-release path instead:
+The landing page is not on the volume. The init container copies
+`<RCLONE_REMOTE>/index.html` at pod start, and the copy fails when the file is
+not in object storage. Render and upload the pages, then copy them into the pod
+([operations.md](operations.md#updating-the-pages)). Release paths are served
+either way:
 
 ```bash
 curl -sI https://webr.bioconductor.org/3.23/bin/emscripten/contrib/4.6/PACKAGES
@@ -281,7 +284,7 @@ since it was published. See
 
 The init script does not stop on errors: a failed `rclone` call is logged, the
 script moves on, and the copy is swapped into place whatever its state. Its
-second pass fetches nothing for 3.19 to 3.23
+second pass fetches nothing for 3.19 to 3.24
 ([Known limitations](deployment.md#known-limitations)), so a file that
 `rclone sync` missed stays missing. The completeness check in
 [operations.md](operations.md#health-checks) lists the missing binaries;

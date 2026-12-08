@@ -113,12 +113,12 @@ docker compose --profile serve up serve
 ```
 
 Open the release page at <http://localhost:8080/> and follow a **Try** link, or
-open <http://localhost:8080/site/?release=3.23&repo=http://localhost:8080/>.
+open <http://localhost:8080/site/?release=3.24&repo=http://localhost:8080/>.
 The console loads the webR for the release named in `release`, or for the
 newest listed release when `release` names one the page does not list, so the
 local build has to target that webR's R version: the `.env.example` defaults,
-`v0.6.1` and 3.24, build for R 4.6, which the newest listed release, 3.23,
-also uses.
+`v0.6.1` and 3.24, build for R 4.6, the R version of the newest listed
+release.
 
 The `?repo=` override is honoured **only** when the page is served from
 localhost. On a public page it would let a crafted link make a visitor install

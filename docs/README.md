@@ -7,7 +7,7 @@ compiles Bioconductor releases to WebAssembly, and the hosting that serves them.
 
 | | |
 |---|---|
-| Package repositories | `https://webr.bioconductor.org/<release>`, releases 3.18 to 3.23 |
+| Package repositories | `https://webr.bioconductor.org/<release>`, releases 3.18 to 3.24 |
 | Console page | `https://run.webr.bioconductor.org/`; does not start ([known limitations](deployment.md#known-limitations)) |
 | Build | The Docker Compose stack in this repository, on a build host or through the reusable workflow |
 | Published to | Jetstream2 object storage, `js2:/webr/<release>` |

@@ -216,20 +216,21 @@ webr-service :80  →  Traefik Ingress (TLS, CORS)  →  https://webr.bioconduct
 
 `webr-deployment` runs one replica with the `Recreate` strategy:
 
-- **`init-rclone`** (`rclone/rclone:latest`) copies each release named in its
-  script from `js2:/webr/<release>` onto the volume. For each release it
+- **`init-rclone`** (`rclone/rclone:latest`) copies the landing page,
+  `js2:/webr/index.html`, to the root of the volume, then each release named in
+  its script from `js2:/webr/<release>`. For each release it
   copies the served directory aside, runs `rclone sync` into the copy, runs a
   second copy pass driven by the release's `pathlist`, then swaps the copy into
   place. It does not check whether the copies succeeded, and the second pass
-  fetches nothing for 3.19 to 3.23
+  fetches nothing for 3.19 to 3.24
   ([Known limitations](deployment.md#known-limitations)). The script names the
-  releases (3.18 to 3.23), the `js2` remote
+  releases (3.18 to 3.24), the `js2` remote
   and the object store's public URL, from which it downloads `pathlist`.
 - **`webr-container`** (`rocker/r-ver:latest`) installs httpuv from Posit
   Package Manager (`p3m.dev`, the repository `rocker/r-ver` configures), then
   serves `/mnt/webr-js2` with `httpuv::runStaticServer()` on port 8080 and an
   `Access-Control-Allow-Origin: *` header. Its probes check the TCP socket,
-  because `/` has no index and answers 404.
+  because `/` answers 404 when the landing page was not copied.
 
 The `webr` Ingress terminates TLS with a certificate from cert-manager and sets
 `Access-Control-Allow-Origin: *` and `Access-Control-Allow-Methods: HEAD, GET,
@@ -245,7 +246,7 @@ A release's URL mirrors its object-storage path:
 | 3.18 | 4.3 |
 | 3.19, 3.20 | 4.4 |
 | 3.21, 3.22 | 4.5 |
-| 3.23 | 4.6 |
+| 3.23, 3.24 | 4.6 |
 
 ### run.webr.bioconductor.org
 

@@ -242,17 +242,18 @@ The templates in [`deploy/`](../deploy/) serve the published releases; see
 curl -sI https://webr.bioconductor.org/3.23/bin/emscripten/contrib/4.6/PACKAGES
 curl -sI https://run.webr.bioconductor.org/
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://webr.bioconductor.org/3.23/
+curl -s -o /dev/null -w '%{http_code}\n' https://webr.bioconductor.org/
 ```
 
 Expect `200` with `access-control-allow-origin: *` on the first, `200` on the
-second, and `301` to the HTTPS URL on the third. `https://webr.bioconductor.org/`
-itself answers `404` until the landing page is copied onto the volume
+second, `301` to the HTTPS URL on the third, and `200` on the fourth. The
+fourth answers `404` when the landing page is not on the volume
 ([Updating the pages](#updating-the-pages)).
 
 Every served release, with the R version its binaries target:
 
 ```bash
-for pair in 3.18:4.3 3.19:4.4 3.20:4.4 3.21:4.5 3.22:4.5 3.23:4.6; do
+for pair in 3.18:4.3 3.19:4.4 3.20:4.4 3.21:4.5 3.22:4.5 3.23:4.6 3.24:4.6; do
   v=${pair%:*}; r=${pair#*:}
   printf '%s %s\n' "$v" "$(curl -s -o /dev/null -w '%{http_code}' \
     "https://webr.bioconductor.org/$v/bin/emscripten/contrib/$r/PACKAGES")"
@@ -267,7 +268,7 @@ release is complete. A single `curl` sends the requests one at a time, a few
 minutes per release; the server answers some concurrent requests with `500`.
 
 ```bash
-for pair in 3.18:4.3 3.19:4.4 3.20:4.4 3.21:4.5 3.22:4.5 3.23:4.6; do
+for pair in 3.18:4.3 3.19:4.4 3.20:4.4 3.21:4.5 3.22:4.5 3.23:4.6 3.24:4.6; do
   v=${pair%:*}; r=${pair#*:}
   base=https://webr.bioconductor.org/$v/bin/emscripten/contrib/$r
   curl -s "$base/PACKAGES" \
@@ -301,7 +302,10 @@ only at pod start and only for the releases its script names.
 2. Add a `sh copy_version.sh <release>` line to the init script in
    `deploy/20-webr.yaml`, and add the release to the loops in
    [Health checks](#health-checks).
-3. Apply the templates. The changed pod template restarts the Deployment, and
+3. Update the pages, so the landing page lists the release
+   ([Updating the pages](#updating-the-pages)). The pod start in step 4 copies
+   them.
+4. Apply the templates. The changed pod template restarts the Deployment, and
    the init container copies every release again, so the site is unavailable
    for several hours. Schedule it accordingly.
 
@@ -310,8 +314,6 @@ only at pod start and only for the releases its script names.
    kubectl -n webr rollout status deploy/webr-deployment --timeout=24h
    ```
 
-4. Update the pages, so the landing page lists the release
-   ([Updating the pages](#updating-the-pages)).
 5. Run the health checks.
 
 ### Retiring a release
@@ -355,7 +357,7 @@ The restart has the same hours-long outage as above.
 
 The landing page and each release's `index.html` are rendered from
 [`site/`](../site/). `scripts/publish.sh` uploads a release's page with the
-release. After a change to `site/`, or after serving a new release, render and
+release. After a change to `site/`, or when serving a new release, render and
 upload every page:
 
 ```bash
@@ -372,13 +374,11 @@ version directory or more than one. Pages are rendered into `$OUT_DIR/pages/`
 when `OUT_DIR` is set. A site whose overlay replaces the init script sets
 `DEPLOY_TEMPLATE` to the file that holds its script.
 
-The init container copies each release's `index.html` at the next pod start,
-and does not copy the landing page
-([Known limitations](deployment.md#known-limitations)). To serve the pages
-without a restart, copy them into the running pod, once the pod serves every
-release that `deploy/20-webr.yaml` names. The copies are on `webr-pvc`: the
-landing page stays until it is deleted, and a release's page until the init
-container replaces the release's directory with the copy from object storage.
+The init container copies the landing page and each release's `index.html`
+at the next pod start. To serve the pages without a restart, copy them into the
+running pod, once the pod serves every release that `deploy/20-webr.yaml`
+names. The copies stay on `webr-pvc` until the init container replaces them
+with the copies from object storage.
 
 ```bash
 POD=$(kubectl -n webr get pod -l app=webr -o jsonpath='{.items[0].metadata.name}')

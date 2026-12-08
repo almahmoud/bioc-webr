@@ -24,8 +24,7 @@
 # DEPLOY_TEMPLATE names another file to read the init script from, such as
 # the patch of a site overlay that replaces it.
 #
-# The server copies each release's page at its next start, and serves the
-# landing page once it is copied onto its volume; see docs/operations.md.
+# The server copies the pages at its next start; see docs/operations.md.
 
 set -euo pipefail
 

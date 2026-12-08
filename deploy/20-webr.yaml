@@ -7,8 +7,8 @@ metadata:
     app: webr
 spec:
   replicas: 1
-  # The init container copies ~140 GB from object storage before the server
-  # starts, so the rollout needs far longer than the 10 minute default.
+  # The init container copies more than 140 GB from object storage before the
+  # server starts, so the rollout needs far longer than the 10 minute default.
   progressDeadlineSeconds: 86400
   revisionHistoryLimit: 3
   strategy:
@@ -46,12 +46,14 @@ spec:
               mv /mnt/webr-js2/newcopy/$BIOCVER /mnt/webr-js2/$BIOCVER
               EOF
 
+              rclone copyto -vvvvv js2:/webr/index.html /mnt/webr-js2/index.html
               sh copy_version.sh 3.18
               sh copy_version.sh 3.19
               sh copy_version.sh 3.20
               sh copy_version.sh 3.21
               sh copy_version.sh 3.22
               sh copy_version.sh 3.23
+              sh copy_version.sh 3.24
           volumeMounts:
             - name: webr-volume
               mountPath: /mnt/webr-js2
@@ -78,8 +80,8 @@ spec:
           volumeMounts:
             - name: webr-volume
               mountPath: /mnt/webr-js2
-          # The server exposes release directories, not a root index, so `/`
-          # answers 404. Probe the listening socket instead of a path that would
+          # `/` answers 404 when the landing page was not copied from object
+          # storage. Probe the listening socket instead of a path that would
           # have to be updated with every Bioconductor release.
           readinessProbe:
             tcpSocket:
