@@ -96,7 +96,7 @@ TOP_DIRS=$(list_dirs "${REMOTE}/")
 RELEASES=$(printf '%s\n' "$TOP_DIRS" | grep -E '^3\.[0-9]+$' \
   | grep -Fx -f <(printf '%s\n' "$SERVED") | sort -t. -k1,1n -k2,2n || true)
 for rel in $SERVED; do
-  if ! printf '%s\n' "$RELEASES" | grep -qFx "$rel"; then
+  if ! grep -qFx "$rel" <<< "$RELEASES"; then
     echo "  ${rel} is in ${DEPLOY_TEMPLATE} but not under ${REMOTE}; not listed"
   fi
 done
