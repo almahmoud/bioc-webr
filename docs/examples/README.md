@@ -96,7 +96,7 @@ entry names a webR release that ships that R version, never `latest`. A
 release whose R version has no entry is not offered in the console.
 
 The releases themselves are the JSON array on the line
-`<script type="application/json" id="releases">` in the page's head, one
+`<script type="application/json" id="releases-data">` in the page's head, one
 `{"release": ..., "r": ...}` entry per served release.
 [`scripts/publish_pages.sh`](../../scripts/publish_pages.sh) rewrites that line
 from the releases named in `deploy/20-webr.yaml` when it publishes the page

@@ -178,8 +178,8 @@ rebuilding. See [operations.md](operations.md).
 - `index.html`: [`site/release.html`](../site/release.html) with the release
   and the R version substituted; `make_index.sh` takes the R version from the
   one directory under `bin/emscripten/contrib/` and fails if there is not
-  exactly one. In the browser the page reads the release's binary `PACKAGES`
-  index and lists every package with its version, dependencies, whether it is
+  exactly one. In the browser the page reads the release's binary
+  `PACKAGES.gz` index, or `PACKAGES` when that fails, and lists every package with its version, dependencies, whether it is
   installable from webR, and a link that opens it in the console on the
   landing page. A package is installable when every package in its `Depends`
   and `Imports`, followed recursively, is in the release, in

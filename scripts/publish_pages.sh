@@ -129,7 +129,7 @@ JSON="[${JSON}]"
 echo ""
 echo "Rendering into ${PAGES_DIR}"
 
-MARKER='<script type="application/json" id="releases">'
+MARKER='<script type="application/json" id="releases-data">'
 if [ "$(grep -cF "$MARKER" site/index.html)" -ne 1 ]; then
   echo "error: site/index.html must have exactly one line containing ${MARKER}" >&2
   exit 1

@@ -153,8 +153,13 @@ mistakes:
 `index.html` is [`site/release.html`](../site/release.html) with
 `@BIOC_VERSION@` and `@R_VERSION@` replaced. `make_index.sh` accepts only
 version numbers such as `3.24` and `4.6` for both, because it substitutes them
-unescaped. The page fetches the package index relative to itself, so check a
-change over HTTP: regenerate the index of a built tree and serve it.
+unescaped. The page builds its URLs from the release directory it is served
+from, so check a change over HTTP: regenerate the index of a built tree and
+serve it.
+
+Both pages carry a Content-Security-Policy that allows their inline module
+script by its SHA-256 hash. After editing a script, replace the hash with the
+command in the page's header comment; the lint workflow fails on a stale hash.
 
 ```bash
 docker compose run --rm --entrypoint bash build -c 'bash scripts/make_index.sh "$SITE_DIR"'
