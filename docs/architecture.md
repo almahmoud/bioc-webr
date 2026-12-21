@@ -277,8 +277,9 @@ console does not start; see [deployment.md](deployment.md#known-limitations).
   httpuv on every start.
 - Docker Hub, for the `rclone/rclone`, `rocker/r-ver` and `nginx` images.
 - Traefik as the ingress controller, and cert-manager with a ClusterIssuer that
-  can validate the hostnames. Bioconductor's issuer answers DNS-01 challenges,
-  which needs API access to the zone's authoritative DNS provider.
+  can validate the hostnames. Bioconductor's issuer gets certificates from
+  Let's Encrypt with HTTP-01 challenges, which Let's Encrypt fetches from both
+  hostnames on port 80.
 - `repo.r-wasm.org`, whose `PACKAGES.gz` index each release page reads to
   decide which packages are installable.
 - `webr.r-wasm.org`, which serves webR to the REPL page and to the console

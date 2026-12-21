@@ -84,8 +84,9 @@ metadata:
   name: webr-repl
   namespace: webr-repl
   annotations:
-    # Site-specific: the cert-manager ClusterIssuer.
-    cert-manager.io/cluster-issuer: ssl-wildcard
+    # Site-specific: the cert-manager ClusterIssuer, defined in
+    # docs/examples/cluster-issuer-http01.yaml.
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
 spec:
   ingressClassName: traefik

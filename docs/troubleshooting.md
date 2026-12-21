@@ -335,21 +335,42 @@ kubectl -n webr logs deploy/webr-deployment -c webr-container --previous
 
 ### A certificate is not renewed
 
+Check the dates of the certificate each hostname serves:
+
+```bash
+for h in webr.bioconductor.org run.webr.bioconductor.org; do
+  echo | openssl s_client -connect "$h:443" -servername "$h" 2>/dev/null \
+    | openssl x509 -noout -subject -dates
+done
+```
+
+Then the issuance in the cluster:
+
 ```bash
 kubectl -n webr describe certificate webr-bioconductor-org-tls
 kubectl -n webr-repl describe certificate run-webr-bioconductor-org-tls
-kubectl get certificaterequests,orders,challenges -A
+kubectl get certificate,certificaterequest,order,challenge -A
 ```
 
-The ClusterIssuer has to complete its challenge for each hostname. A DNS-01
-solver needs working API credentials for the provider that is authoritative for
-the zone; compare its configuration with:
+The ClusterIssuer has to complete its challenge for each hostname.
+`kubectl describe challenge -n <namespace>` gives the reason a challenge is
+pending. An HTTP-01 solver needs the hostname to resolve to the ingress and
+port 80 to be reachable from the internet. While a challenge is pending,
+`http://<hostname>/.well-known/acme-challenge/<token>` answers `200` with the
+key authorization (`<token>.<thumbprint>`):
+
+```bash
+dig +short <hostname>
+kubectl get challenge -A -o custom-columns='NS:.metadata.namespace,HOST:.spec.dnsName,TOKEN:.spec.token'
+curl -si http://<hostname>/.well-known/acme-challenge/<token>
+```
+
+A DNS-01 solver needs working API credentials for the provider that is
+authoritative for the zone; compare its configuration with:
 
 ```bash
 dig +short NS bioconductor.org
 ```
-
-An HTTP-01 solver needs the hostname to resolve to the ingress.
 
 ### run.webr.bioconductor.org stays on "Loading webR, please wait..."
 

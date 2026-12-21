@@ -27,8 +27,9 @@ metadata:
   name: webr
   namespace: webr
   annotations:
-    # Site-specific: the cert-manager ClusterIssuer.
-    cert-manager.io/cluster-issuer: ssl-wildcard
+    # Site-specific: the cert-manager ClusterIssuer, defined in
+    # docs/examples/cluster-issuer-http01.yaml.
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     # Middleware references take the form <namespace>-<name>@kubernetescrd.
     traefik.ingress.kubernetes.io/router.middlewares: webr-webr-cors@kubernetescrd

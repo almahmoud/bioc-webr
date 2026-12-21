@@ -148,7 +148,7 @@ implemented; it would need support in webR's installer to be useful.
 | `rclone-conf` | `webr` | `rclone.conf` for object storage | The operator, by hand; never committed |
 | `webr-bioconductor-org-tls` | `webr` | TLS key and certificate | cert-manager |
 | `run-webr-bioconductor-org-tls` | `webr-repl` | TLS key and certificate | cert-manager |
-| ClusterIssuer credentials | cert-manager's namespace | DNS provider API credentials, for a DNS-01 issuer | The cluster operator |
+| `letsencrypt-prod` | cert-manager's namespace | Let's Encrypt account key of the ClusterIssuer | cert-manager |
 
 The init container only reads object storage. Give `rclone-conf` a read-only
 credential where the object store supports one, separate from the publishing

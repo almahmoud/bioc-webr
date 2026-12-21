@@ -5,6 +5,7 @@
 | File | What it is |
 |---|---|
 | [`production.env`](production.env) | `.env` for a full release build that publishes to object storage |
+| [`cluster-issuer-http01.yaml`](cluster-issuer-http01.yaml) | cert-manager ClusterIssuer for Let's Encrypt with HTTP-01 challenges, named by the Ingresses in [`deploy/`](../../deploy/) |
 | [`site-overlay/`](site-overlay/) | kustomize overlay adapting the hosting templates in [`deploy/`](../../deploy/) to another site |
 
 ## Using the repository from webR

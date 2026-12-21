@@ -197,6 +197,13 @@ kubectl kustomize deploy/
 - Traefik as the ingress controller, with its `traefik.io/v1alpha1` CRDs.
 - cert-manager, and a ClusterIssuer that can issue certificates for both
   hostnames.
+  [`examples/cluster-issuer-http01.yaml`](examples/cluster-issuer-http01.yaml)
+  issues them from Let's Encrypt with HTTP-01 challenges. It needs
+  cert-manager 1.12 or later, both hostnames resolving to the cluster, and
+  port 80 reachable from the internet. The challenge Ingress that cert-manager
+  creates serves `/.well-known/acme-challenge/<token>` ahead of the
+  `*-http-redirect` Ingresses, because Traefik ranks routers by the length of
+  their rule.
 - A storage class for a 250 Gi `ReadWriteOnce` volume.
 - Object storage holding the published releases, and an `rclone.conf` that can
   read it.
@@ -206,7 +213,7 @@ kubectl kustomize deploy/
 | Value | Where | Bioconductor's value |
 |---|---|---|
 | Storage class and size | `deploy/10-webr-storage.yaml` | `nfs-client`, `250Gi` |
-| ClusterIssuer | `deploy/30-webr-ingress.yaml`, `deploy/40-webr-repl.yaml` | `ssl-wildcard` |
+| ClusterIssuer | `deploy/30-webr-ingress.yaml`, `deploy/40-webr-repl.yaml` | `letsencrypt-prod` |
 | Hostnames | `deploy/30-webr-ingress.yaml`, `deploy/40-webr-repl.yaml` | `webr.bioconductor.org`, `run.webr.bioconductor.org` |
 | rclone remote and bucket | init script in `deploy/20-webr.yaml` | `js2:/webr` |
 | Public URL of the bucket | init script in `deploy/20-webr.yaml` | `https://js2.jetstream-cloud.org:8001/swift/v1/webr` |
@@ -226,6 +233,13 @@ sets the storage, issuer and hostnames for another site.
    kubectl apply -f deploy/00-namespace.yaml
    kubectl -n webr create secret generic rclone-conf \
      --from-file=rclone.conf=<path-to-rclone.conf>
+   ```
+
+   If the cluster has no ClusterIssuer that can issue for both hostnames,
+   create one, for example:
+
+   ```bash
+   kubectl apply -f docs/examples/cluster-issuer-http01.yaml
    ```
 
 2. Review the rendered manifests, then apply them:
