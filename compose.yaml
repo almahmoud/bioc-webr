@@ -26,6 +26,10 @@ services:
     environment:
       BIOC_VERSION: ${BIOC_VERSION}
       BIOC_REPO_URL: ${BIOC_REPO_URL:-https://bioconductor.org/packages/${BIOC_VERSION}/bioc/}
+      # rwasm installs each package's dependencies natively with pak, which
+      # otherwise picks the first Bioconductor release for its R version: an
+      # autumn release would get the spring release's packages.
+      R_BIOC_VERSION: ${BIOC_VERSION}
       CRAN_URL: ${CRAN_URL:-https://cloud.r-project.org}
       RWASM_REF: ${RWASM_REF:-r-wasm/rwasm}
       SITE_DIR: *repo_path
