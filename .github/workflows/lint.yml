@@ -50,6 +50,18 @@ jobs:
           fi
           echo "compose config clean"
 
+      # Each page allows its inline module script by hash; an edit that does
+      # not update the hash leaves the page blank in browsers.
+      - name: Page script hashes
+        run: |
+          fail=0
+          for f in site/index.html site/release.html; do
+            h=$(perl -0ne 'print $1 if /.*<script type="module">(.*?)<\/script>/s' "$f" \
+              | openssl dgst -sha256 -binary | openssl base64)
+            if grep -qF "'sha256-$h'" "$f"; then echo "ok   $f"; else echo "FAIL $f: expected sha256-$h"; fail=1; fi
+          done
+          exit $fail
+
       - name: Workflow YAML parses
         run: |
           python3 - <<'PY'
