@@ -1,0 +1,29 @@
+--- a/src/toms614_sexp.c
++++ b/src/toms614_sexp.c
+@@ -2,6 +2,7 @@
+ #include <R.h>
+ #include <Rinternals.h>
+ #include <math.h>
++#include <Rmath.h>
+ #include <stddef.h>
+ #include "f2c.h"
+ #include "R_ext/RS.h"
+@@ -31,8 +32,7 @@
+     doublereal d__1;
+ 
+     /* Builtin functions */
+-    double atan(doublereal), sqrt(doublereal), exp(doublereal), R_pow(
+-	    doublereal *, doublereal *), log(doublereal);
++    double atan(doublereal), sqrt(doublereal), exp(doublereal), log(doublereal);
+ 
+     /* Local variables */
+     static doublereal alfa, exph, exph0, c__, h__;
+@@ -364,7 +364,7 @@
+ 	alfa = (*P - 1.f) / *P;
+     }
+ /*<       C = 2.*PI/(1.-1./EXP(PI*SQRT(ALFA))) + 4.**ALFA/ALFA >*/
+-    c__ = pi * 2.f / (1.f - 1.f / exp(pi * sqrt(alfa))) + R_pow(&c_b8, &alfa)
++    c__ = pi * 2.f / (1.f - 1.f / exp(pi * sqrt(alfa))) + R_pow(c_b8, alfa)
+ 	     / alfa;
+ /*<       W = dLOG(C/EPS) >*/
+     w = log(c__ / *EPS);

@@ -1,0 +1,11 @@
+--- a/src/lapack/slapack1.f
++++ b/src/lapack/slapack1.f
+@@ -48413,7 +48413,7 @@
+      $                         D, E, HOUS, LHOUS, WORK, LWORK, INFO )
+ *
+ ! #if defined(_OPENMP)
+-      use omp_lib
++!$    use omp_lib
+ ! #endif
+ *
+       IMPLICIT NONE

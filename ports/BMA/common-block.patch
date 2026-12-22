@@ -1,0 +1,13 @@
+--- a/src/fwleaps.f
++++ b/src/fwleaps.f
+@@ -536,3 +536,10 @@
+       end select
+       rsrt=cr
+       end 
++      block data fwlblk
++c Give the common blocks initialised storage: the WebAssembly object
++c format has no tentative (common) definitions.
++      common/tab/lent,labl(34)
++      common/qscren/iscrn
++      data lent/0/, labl/34*0/, iscrn/0/
++      end

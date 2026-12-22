@@ -1,0 +1,4 @@
+# float's shared library is not a link-time dependency in webR; link the static
+# copy its WebAssembly build installs (libs/float.sh).
+PKG_CPPFLAGS = -DARMA_32BIT_WORD -I../inst/include/ -DRSPARSE_R_PKG -DARMA_NO_DEBUG
+PKG_LIBS = -lfloat $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)

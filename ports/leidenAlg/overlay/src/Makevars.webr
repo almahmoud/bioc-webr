@@ -1,0 +1,18 @@
+# As src/Makevars, with the bundled igraph and leidenalg built by the
+# Emscripten tools and without -pthread, which a side module cannot use. The
+# bundled ARPACK shares COMMON blocks between files. emcc links whole archives
+# into a side module, which would add igraph's unused R interface and its
+# undefined symbols, so take only the members that are needed.
+PKG_CPPFLAGS = -DUSING_R -I"../inst/include" -I"./rigraph/include" -I"./leidenalg/include"
+PKG_LIBS = -L. -Wl,--no-whole-archive -lleidenalg -lrigraph $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
+
+SUBFLAGS = -DUSING_R -I"./include" -I"../rigraph/include"
+
+$(SHLIB): sublibs
+.PHONY: sublibs
+sublibs:
+	@for d in rigraph leidenalg; do \
+	  $(MAKE) -C $$d -f "$(R_HOME)/etc$(R_ARCH)/Makeconf" -f Makefile -f "$(R_MAKEVARS_USER)" lib \
+	    PKG_CPPFLAGS='$(SUBFLAGS)' PKG_CFLAGS= PKG_CXXFLAGS= \
+	    FC='sh ../flang-weak-common.sh' || exit 1; \
+	done

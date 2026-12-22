@@ -112,6 +112,12 @@ for example to pick up package updates. When a package's version changes,
 rwasm deletes the old source tarball but keeps the old binary, so the tree ends
 up with more binaries than its index lists.
 
+### CRAN dependencies
+
+`docker compose run --rm ports` adds the CRAN packages that repo.r-wasm.org
+lacks or has in a broken version. Run it before the full build; see
+[ports/README.md](../ports/README.md).
+
 ### Packages that fail to compile
 
 Some will. rwasm builds what it can and a package that fails is absent

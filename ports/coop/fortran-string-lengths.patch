@@ -1,0 +1,116 @@
+--- a/src/utils/inverse.h
++++ b/src/utils/inverse.h
+@@ -70,7 +70,7 @@
+   const char uplo = 'u';
+   const char diag = 'n';
+   
+-  dtrtri_(&uplo, &diag, &n, x, &lda, &info);
++  dtrtri_(&uplo, &diag, &n, x, &lda, &info FCONE FCONE);
+   return info;
+ }
+ 
+@@ -96,12 +96,12 @@
+   const char uplo = 'l';
+   
+   // factor 
+-  dpotrf_(&uplo, &n, x, &n, &info);
++  dpotrf_(&uplo, &n, x, &n, &info FCONE);
+   if (info != 0)
+     return info;
+   
+   // invert
+-  dpotri_(&uplo, &n, x, &n, &info);
++  dpotri_(&uplo, &n, x, &n, &info FCONE);
+   
+   return info;
+ }
+--- a/src/utils/lapack.h
++++ b/src/utils/lapack.h
+@@ -27,16 +27,22 @@
+ #ifndef __COOP_LIB_LAPACK_H__
+ #define __COOP_LIB_LAPACK_H__
+ 
++// The hidden string lengths of the Fortran interface. WebAssembly checks the
++// full signature of every call, so they cannot be left out.
++#include <stddef.h>
++#define FCLEN , size_t
++#define FCONE , (size_t) 1
++
+ // BLAS
+ 
+ void dgemm_(const char *transa, const char *transb, const int *m, const int *n,
+             const int *k, const double *restrict alpha, const double *restrict a,
+             const int *lda, const double *restrict b, const int *ldb,
+-            const double *beta, double *restrict c, const int *ldc);
++            const double *beta, double *restrict c, const int *ldc FCLEN FCLEN);
+ 
+ void dsyrk_(const char *uplo, const char *trans, const int *n, const int *k,
+             const double *restrict alpha, const double *restrict a, const int *lda,
+-            const double *restrict beta, double *restrict c, const int *ldc);
++            const double *restrict beta, double *restrict c, const int *ldc FCLEN FCLEN);
+ 
+ 
+ // LAPACK
+@@ -45,7 +51,7 @@
+ 
+ void dgesdd_(const char *jobz, const int *m, const int *n, double *a, 
+              const int *lda, double *restrict s, double *restrict u, const int *restrict ldu, double *restrict vt, 
+-             const int *ldvt, double *restrict work, const int *lwork, int *iwork, int *info);
++             const int *ldvt, double *restrict work, const int *lwork, int *iwork, int *info FCLEN);
+ 
+ void dgetrf_(const int *m, const int *n, double *restrict a, const int *lda, 
+              int *restrict ipiv, int *info);
+@@ -54,14 +60,14 @@
+              int *restrict ipiv, double *work, int *lwork, int *info);
+ 
+ void dtrtri_(const char *uplo, const char *diag, const int *n, double *restrict a,
+-             const int *lda, const int *info);
++             const int *lda, const int *info FCLEN FCLEN);
+ 
+ void dlacpy_(const char *uplo, const int *m, const int *n, const double *restrict x, 
+-             const int *lda, double *restrict y, const int *ldb);
++             const int *lda, double *restrict y, const int *ldb FCLEN);
+ 
+-void dpotrf_(const char *uplo, const int *n, double *restrict a, const int *lda, int *info);
++void dpotrf_(const char *uplo, const int *n, double *restrict a, const int *lda, int *info FCLEN);
+ 
+-void dpotri_(const char *uplo, const int *n, double *restrict a, const int *lda, int *info);
++void dpotri_(const char *uplo, const int *n, double *restrict a, const int *lda, int *info FCLEN);
+ 
+ 
+ #endif
+--- a/src/utils/mmult.h
++++ b/src/utils/mmult.h
+@@ -40,7 +40,7 @@
+   double dot;
+   
+   dgemm_(&(char){'t'}, &(char){'n'}, &one, &one, &n,
+-    &(double){1.0}, x, &n, y, &n, &(double){0.0}, &dot, &one);
++    &(double){1.0}, x, &n, y, &n, &(double){0.0}, &dot, &one FCONE FCONE);
+   
+   return dot;
+ }
+@@ -50,12 +50,12 @@
+ // upper triangle of t(x) %*% x
+ static inline void crossprod(const int m, const int n, const double alpha, const double * const restrict x, double *restrict c)
+ {
+-  dsyrk_(&(char){'l'}, &(char){'t'}, &n, &m, &alpha, x, &m, &(double){0.0}, c, &n);
++  dsyrk_(&(char){'l'}, &(char){'t'}, &n, &m, &alpha, x, &m, &(double){0.0}, c, &n FCONE FCONE);
+ }
+ 
+ static inline void tcrossprod(const int m, const int n, const double alpha, const double * const restrict x, double *restrict c)
+ {
+-  dsyrk_(&(char){'l'}, &(char){'n'}, &m, &n, &alpha, x, &m, &(double){0.0}, c, &m);
++  dsyrk_(&(char){'l'}, &(char){'n'}, &m, &n, &alpha, x, &m, &(double){0.0}, c, &m FCONE FCONE);
+ }
+ 
+ 
+@@ -86,7 +86,7 @@
+   
+   in = transy ? my : ny;
+   
+-  dgemm_(&ctransx, &ctransy, &im, &in, &ik, &alpha, x, &mx, y, &my, &zero, ret, &im);
++  dgemm_(&ctransx, &ctransy, &im, &in, &ik, &alpha, x, &mx, y, &my, &zero, ret, &im FCONE FCONE);
+ }
+ 
+ 

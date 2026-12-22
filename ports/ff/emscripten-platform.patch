@@ -1,0 +1,22 @@
+--- a/src/utk_platform_macros.hpp
++++ b/src/utk_platform_macros.hpp
+@@ -68,6 +68,10 @@
+ #elif defined(__MINGW__)//@@@
+   #define UTK__OS_MinGW
+ 
++/* WebAssembly, built with Emscripten. */
++#elif defined(__EMSCRIPTEN__)
++  #define UTK__OS_Emscripten
++
+ /* The Playstation Portable (homebrew) SDK. */
+ #elif defined(__psp__) || defined(PSP)
+         #define UTK__OS_PSP
+@@ -136,6 +140,8 @@
+     #define UTK__Arch_ARM_THUMB
+   #elif defined(__aarch64__)
+     #define UTK__Aarch_AARCH64
++  #elif defined(__wasm32__)
++    #define UTK__Arch_WASM32
+   #elif defined(__sh__)
+     #define UTK__Arch_SuperH
+   #else

@@ -35,12 +35,13 @@ as native R looks in `bin/macosx/...` or `bin/windows/...`.
 
 ## The services
 
-`compose.yaml` defines five. Only `build` and `verify` run by default; the rest
+`compose.yaml` defines six. Only `build` and `verify` run by default; the rest
 sit behind profiles.
 
 | Service | Image | Does |
 |---|---|---|
 | `build` | `ghcr.io/r-wasm/webr` | Cross-compiles the release, then generates the index |
+| `ports` | `ghcr.io/r-wasm/webr` | Compiles the CRAN packages in [`ports/`](../ports/README.md) into the same tree |
 | `verify` | `debian:12-slim` | Decides whether the result is publishable |
 | `export` | `debian:12-slim` | Copies the tree onto the host, for inspection |
 | `serve` | `nginx` | Serves it over HTTP, for testing from a webR session |
@@ -184,7 +185,9 @@ rebuilding. See [operations.md](operations.md).
   landing page. A package is installable when every package in its `Depends`
   and `Imports`, followed recursively, is in the release, in
   `repo.r-wasm.org` or part of R; `webr::install()` follows the same two
-  fields.
+  fields. Packages marked `Origin: CRAN` in the index come from
+  [`ports/`](../ports/README.md); the pages name them separately and leave them
+  out of the package counts.
 
 `BUILDINFO` records the release, the source URL, the rwasm version, the build
 image's R version, the package count, the build time and whether the build was

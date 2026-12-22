@@ -1,0 +1,2 @@
+# libtiff is a static library in webR, so link the libraries it uses as well.
+PKG_LIBS = $(shell pkg-config --static --libs libtiff-4)

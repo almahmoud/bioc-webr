@@ -1,0 +1,15 @@
+--- a/src/lsodes.f
++++ b/src/lsodes.f
+@@ -5920,3 +5920,12 @@
+       RETURN
+       END
+ C--------------      
++      BLOCK DATA DLSBLK
++C Give the common blocks initialised storage: the WebAssembly object
++C format has no tentative (common) definitions.
++      DOUBLE PRECISION RLS(218), RLSS(6)
++      INTEGER ILS(37), ILSS(34)
++      COMMON /DLS001/ RLS, ILS
++      COMMON /DLSS01/ RLSS, ILSS
++      DATA RLS /218*0.0D0/, ILS /37*0/, RLSS /6*0.0D0/, ILSS /34*0/
++      END

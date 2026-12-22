@@ -12,6 +12,7 @@ console, can install Bioconductor packages from these repositories;
 
 ```bash
 cp .env.example .env          # set BIOC_VERSION
+docker compose run --rm ports # CRAN packages changed for webR
 docker compose run --rm build
 docker compose run --rm verify
 scripts/publish.sh            # also needs RCLONE_REMOTE and RCLONE_CONFIG_DIR
@@ -68,13 +69,15 @@ The hosting has its own requirements, listed in
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Symptom → cause → fix |
 | [docs/security.md](docs/security.md) | What the credentials grant, the hosting's trust boundaries, and what a compiled package repository means as a supply chain |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to make a change here |
+| [ports/](ports/) | CRAN packages that Bioconductor packages need and repo.r-wasm.org lacks, with the changes that make them work in webR |
 | [site/](site/) | The landing page for `https://webr.bioconductor.org/`, with an R console that installs Bioconductor packages into the browser, and the template for each release's package page |
 | [docs/examples/](docs/examples/) | Production configurations, and using the repository from webR |
 
 ## Status
 
 - Bioconductor 3.23 and 3.24 are built with this stack and published, with
-  2239 and 2371 WebAssembly binaries. Releases 3.18 to 3.22 are served from
+  2239 and 2371 WebAssembly binaries. The 3.24 repository also has the 36 CRAN
+  packages in [`ports/`](ports/). Releases 3.18 to 3.22 are served from
   the same hosting and carry no `BUILDINFO`.
 - The templates in `deploy/` match the running hosting. Their known
   limitations are listed in

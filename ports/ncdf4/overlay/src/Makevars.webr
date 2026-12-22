@@ -1,0 +1,1 @@
+PKG_LIBS = -lnetcdf -lhdf5_hl -lhdf5 -lsz -laec

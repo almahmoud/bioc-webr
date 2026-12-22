@@ -102,7 +102,7 @@ docker compose run --rm --entrypoint bash verify -c 'find /repo -type f | head -
 ## Layout
 
 ```
-compose.yaml              the build stack. Five services, three profiles
+compose.yaml              the build stack. Six services, four profiles
 scripts/
   entrypoint.sh           container-side driver: build -> index -> chown
   build_repo.R            the R half. Talks to rwasm
@@ -111,6 +111,7 @@ scripts/
   publish.sh              host-side: verify, then rclone sync
   publish_pages.sh        host-side: render site/ and upload the pages
   serve-nginx.conf        local preview server
+ports/                    CRAN packages changed for webR, and how to build them
 .github/workflows/
   build.yml               reusable workflow. Calls the same compose services
   lint.yml                static checks on pull requests
@@ -283,11 +284,11 @@ tells you where it went.
 
 ```bash
 # Shell scripts parse
-for f in scripts/*.sh; do bash -n "$f" || echo "FAILED: $f"; done
+for f in scripts/*.sh ports/*.sh ports/libs/*.sh; do bash -n "$f" || echo "FAILED: $f"; done
 
 # R parses
 docker run --rm -v "$PWD:/w:ro" -w /w r-base:4.4.2 \
-  Rscript -e 'invisible(parse("scripts/build_repo.R")); cat("ok\n")'
+  Rscript -e 'for (f in c("scripts/build_repo.R", Sys.glob("ports/*.R"))) { parse(f); cat(f, "ok\n") }'
 
 # Compose is valid
 docker compose config --quiet

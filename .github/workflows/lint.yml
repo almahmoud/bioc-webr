@@ -20,7 +20,7 @@ jobs:
       - name: Shell syntax
         run: |
           fail=0
-          for f in scripts/*.sh; do
+          for f in scripts/*.sh ports/*.sh ports/libs/*.sh; do
             if bash -n "$f"; then echo "ok   $f"; else echo "FAIL $f"; fail=1; fi
           done
           exit $fail
@@ -34,7 +34,7 @@ jobs:
       - name: R syntax
         run: |
           docker run --rm -v "$PWD:/w:ro" -w /w r-base:4.4.2 \
-            Rscript -e 'invisible(parse("scripts/build_repo.R")); cat("scripts/build_repo.R ok\n")'
+            Rscript -e 'for (f in c("scripts/build_repo.R", Sys.glob("ports/*.R"))) { parse(f); cat(f, "ok\n") }'
 
       # `config --quiet` also catches unescaped ${VAR} in inline commands, which
       # Compose silently interpolates to an empty string at parse time.

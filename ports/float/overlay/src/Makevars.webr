@@ -1,0 +1,28 @@
+# As src/Makevars.win: always build the bundled single-precision LAPACK,
+# which webR's libRlapack does not have.
+PKG_CFLAGS = -I../inst/include/
+PKG_LIBS = $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
+
+R_SOURCES = $(wildcard *.c)
+LAPACK_OBJS = lapack/la_constants.o lapack/la_xisnan.o lapack/sf90.o \
+  lapack/slapack1.o lapack/slapack2.o lapack/slapack3.o lapack/slapack4.o \
+  lapack/slamchf77.o lapack/ilas.o lapack/sblas.o
+OBJECTS = $(R_SOURCES:.c=.o) utils/matmult.o utils/symmetrize.o utils/xpose.o \
+  slapack_wrap.o $(LAPACK_OBJS)
+STATICLIB = libfloat.a
+
+all: $(SHLIB) $(STATICLIB)
+
+$(SHLIB): $(OBJECTS)
+$(STATICLIB): $(OBJECTS)
+	@$(RM) $@
+	$(AR) crs $@ $^
+
+lapack/la_xisnan.o: lapack/la_constants.o
+lapack/sf90.o: lapack/la_constants.o lapack/la_xisnan.o
+lapack/slapack3.o: lapack/sf90.o
+
+lapack/%.o: lapack/%.f90
+	$(FC) $(ALL_FFLAGS) -c $< -o $@
+lapack/%.o: lapack/%.f
+	$(FC) $(ALL_FFLAGS) -c $< -o $@

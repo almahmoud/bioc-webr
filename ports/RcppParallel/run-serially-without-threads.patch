@@ -1,0 +1,56 @@
+--- a/inst/include/RcppParallel/Backend.h
++++ b/inst/include/RcppParallel/Backend.h
+@@ -49,6 +49,10 @@
+ 
+ inline backend_type backend()
+ {
++#if RCPP_PARALLEL_NO_THREADS
++   return BACKEND_TINYTHREAD;
++#endif
++
+    const char* requestedBackend = std::getenv("RCPP_PARALLEL_BACKEND");
+    if (requestedBackend == NULL)
+    {
+--- a/inst/include/RcppParallel/TinyThread.h
++++ b/inst/include/RcppParallel/TinyThread.h
+@@ -11,6 +11,14 @@
+ 
+ #include <vector>
+ 
++// Emscripten without pthreads, as in webR: thread creation fails, and the work
++// given to the thread is lost. Run it in the calling thread instead.
++#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
++# define RCPP_PARALLEL_NO_THREADS 1
++#else
++# define RCPP_PARALLEL_NO_THREADS 0
++#endif
++
+ namespace RcppParallel {
+ 
+ namespace {
+@@ -165,6 +173,12 @@
+                           Worker& worker,
+                           std::size_t grainSize = 1)
+ {
++#if RCPP_PARALLEL_NO_THREADS
++   if (begin < end)
++      worker(begin, end);
++   return;
++#endif
++
+    // split the work
+    IndexRange inputRange(begin, end);
+    std::vector<IndexRange> ranges = splitInputRange(inputRange, grainSize);
+@@ -189,6 +203,12 @@
+                              Reducer& reducer,
+                              std::size_t grainSize = 1)
+ {
++#if RCPP_PARALLEL_NO_THREADS
++   if (begin < end)
++      reducer(begin, end);
++   return;
++#endif
++
+    // split the work
+    IndexRange inputRange(begin, end);
+    std::vector<IndexRange> ranges = splitInputRange(inputRange, grainSize);

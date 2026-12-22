@@ -1,0 +1,2 @@
+PKG_CPPFLAGS = -DHAVE_CONFIG_H
+PKG_LIBS = -lmpfr -lgmp

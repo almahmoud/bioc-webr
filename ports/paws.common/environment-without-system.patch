@@ -1,0 +1,12 @@
+--- a/R/cache.R
++++ b/R/cache.R
+@@ -8,7 +8,8 @@
+ vendor_cache <- list2env(list(vendor = "boto"), parent = emptyenv())
+ 
+ set_os_env_cache <- function() {
+-  env_vars <- system("printenv", intern = TRUE)
++  env <- Sys.getenv() # system() is unavailable in webR
++  env_vars <- paste(names(env), env, sep = "=")
+ 
+   # only cache AWS_* environment variables to avoid caching sensitive information
+   # that may stored as environment variables

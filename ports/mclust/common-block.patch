@@ -1,0 +1,13 @@
+--- a/src/mclust.f
++++ b/src/mclust.f
+@@ -16882,3 +16882,10 @@
+ 
+       return
+       end
++      block data vvvmcd
++c     Give the common block initialised storage: the WebAssembly object
++c     format has no tentative (common) definitions.
++      double precision   BETA0, ALPHA0, ABLOG
++      common /VVVMCL/    BETA0, ALPHA0, ABLOG
++      data               BETA0, ALPHA0, ABLOG /3*0.d0/
++      end

@@ -1,0 +1,3 @@
+# DESCRIPTION asks for USE_C17, which selects R's native CC17 compiler.
+override CC17 = emcc
+override C17FLAGS = $(WASM_CFLAGS) -std=gnu17

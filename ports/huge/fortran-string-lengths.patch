@@ -1,0 +1,66 @@
+--- a/src/huge/blas_config.h
++++ b/src/huge/blas_config.h
+@@ -5,6 +5,13 @@
+ // Fortran-style BLAS symbols use trailing underscore on most platforms.
+ #pragma once
+ 
++#include <stddef.h>
++
++// The hidden string lengths of the Fortran interface. WebAssembly checks the
++// full signature of every call, so they cannot be left out.
++#define FCLEN , size_t
++#define FCONE , (size_t) 1
++
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+@@ -14,7 +21,7 @@
+ void dgemv_(const char* trans, const int* m, const int* n,
+             const double* alpha, const double* A, const int* lda,
+             const double* x, const int* incx,
+-            const double* beta, double* y, const int* incy);
++            const double* beta, double* y, const int* incy FCLEN);
+ 
+ // C := alpha * op(A) * op(B) + beta * C  (column-major)
+ // DGEMM: op(A) is m-by-k, op(B) is k-by-n, C is m-by-n
+@@ -22,7 +29,7 @@
+             const int* m, const int* n, const int* k,
+             const double* alpha, const double* A, const int* lda,
+             const double* B, const int* ldb,
+-            const double* beta, double* C, const int* ldc);
++            const double* beta, double* C, const int* ldc FCLEN FCLEN);
+ 
+ // dot product: sum(x[i]*y[i])
+ double ddot_(const int* n, const double* x, const int* incx,
+--- a/src/huge_core.cpp
++++ b/src/huge_core.cpp
+@@ -274,7 +274,7 @@
+     Matrix product(n, n);
+     dgemm_(&BLAS_N, &BLAS_N, &n, &n, &n, &BLAS_ONE,
+            covariance.v.data(), &n, precision.v.data(), &n,
+-           &BLAS_ZERO, product.v.data(), &n);
++           &BLAS_ZERO, product.v.data(), &n FCONE FCONE);
+     double residual = 0.0;
+     for (int i = 0; i < n; i++) {
+         double row_sum = 0.0;
+@@ -1373,7 +1373,7 @@
+ 
+     dgemm_(&BLAS_T, &BLAS_N, &d, &d, &n, &BLAS_ONE,
+            standardized.v.data(), &n, standardized.v.data(), &n,
+-           &BLAS_ZERO, corr.v.data(), &d);
++           &BLAS_ZERO, corr.v.data(), &d FCONE FCONE);
+     for (int c = 0; c < d; c++) {
+         corr(c, c) = 1.0;
+         for (int r = 0; r < c; r++) {
+@@ -1742,9 +1742,9 @@
+         //   C = X[tmp_r:n, :]^T * X[0:split, :]  +  X[0:tmp_r, :]^T * X[split:n, :]
+         // When split == 0 the first GEMM has k = 0 and beta = 0, which zeroes C.
+         dgemm_(&BLAS_T, &BLAS_N, &d, &d, &split, &BLAS_ONE,
+-               X_data + tmp_r, &n, X_data, &n, &BLAS_ZERO, C.data(), &d);
++               X_data + tmp_r, &n, X_data, &n, &BLAS_ZERO, C.data(), &d FCONE FCONE);
+         dgemm_(&BLAS_T, &BLAS_N, &d, &d, &tmp_r, &BLAS_ONE,
+-               X_data, &n, X_data + split, &n, &BLAS_ONE, C.data(), &d);
++               X_data, &n, X_data + split, &n, &BLAS_ONE, C.data(), &d FCONE FCONE);
+ 
+         // Max |C[j,k]| over strictly upper-triangular pairs (j < k), matching
+         // the pair set of the original scalar loops.  Splitting the rotation

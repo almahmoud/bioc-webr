@@ -1,0 +1,13 @@
+--- a/src/Makevars.in
++++ b/src/Makevars.in
+@@ -9,6 +9,10 @@
+ 
+ # -DRCURL_DEBUG_MEMORY
+ DEFINES=@DEFINES@
++ifdef WEBR_ROOT
++# libcurl is a static library in webR, so link the libraries it uses as well.
++override CURL_LIBS=$(shell pkg-config --static --libs libcurl)
++endif
+ 
+ PKG_CPPFLAGS=$(CURL_CFLAGS) $(DEFINES) $(shell xml2-config --cflags)
+ PKG_LIBS=$(CURL_LIBS) $(shell xml2-config --libs)

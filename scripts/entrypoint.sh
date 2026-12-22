@@ -63,6 +63,9 @@ if [ "${PIPESTATUS[0]}" -ne 0 ]; then
   exit 1
 fi
 
+# rwasm has rewritten the indexes, which drops the marks on the CRAN packages.
+Rscript "${SCRIPT_DIR}/../ports/mark_origin.R" "$SITE_DIR"
+
 # ---------------------------------------------------------------- phase 2
 echo ""
 echo "[2/3] Generating pathlist and index.html"

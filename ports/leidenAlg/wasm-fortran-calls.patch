@@ -1,0 +1,161 @@
+--- a/src/leidenalg/Makefile
++++ b/src/leidenalg/Makefile
+@@ -8,7 +8,7 @@
+ lib: $(LIB)
+ 
+ $(LIB): CPMVertexPartition.o LinearResolutionParameterVertexPartition.o RBConfigurationVertexPartition.o SurpriseVertexPartition.o ModularityVertexPartition.o RBERVertexPartition.o GraphHelper.o MutableVertexPartition.o ResolutionParameterVertexPartition.o Optimiser.o SignificanceVertexPartition.o
+-	ar rvs $@ $?
++	$(AR) rvs $@ $?
+ 
+ clean:
+ 	@-rm -f *.o $(LIB) 
+--- a/src/rigraph/Makefile
++++ b/src/rigraph/Makefile
+@@ -17,7 +17,7 @@
+ ## ignoring: core/centrality/prpack.o  
+ 
+ $(LIB): core/centrality/betweenness.o core/centrality/centrality_other.o core/centrality/centralization.o core/centrality/closeness.o core/centrality/coreness.o core/centrality/prpack/prpack_base_graph.o core/centrality/prpack/prpack_igraph_graph.o core/centrality/prpack/prpack_preprocessed_ge_graph.o core/centrality/prpack/prpack_preprocessed_gs_graph.o core/centrality/prpack/prpack_preprocessed_scc_graph.o core/centrality/prpack/prpack_preprocessed_schur_graph.o core/centrality/prpack/prpack_result.o core/centrality/prpack/prpack_solver.o core/centrality/prpack/prpack_utils.o  core/cliques/cliquer/cliquer.o core/cliques/cliquer/cliquer_graph.o core/cliques/cliquer/reorder.o core/cliques/cliquer_wrapper.o core/cliques/cliques.o core/cliques/glet.o core/cliques/maximal_cliques.o core/community/community_misc.o core/community/edge_betweenness.o core/community/fast_modularity.o core/community/fluid.o core/community/infomap/infomap.o core/community/infomap/infomap_FlowGraph.o core/community/infomap/infomap_Greedy.o core/community/infomap/infomap_Node.o core/community/label_propagation.o core/community/leading_eigenvector.o core/community/leiden.o core/community/louvain.o core/community/modularity.o core/community/optimal_modularity.o core/community/spinglass/NetDataTypes.o core/community/spinglass/NetRoutines.o core/community/spinglass/clustertool.o core/community/spinglass/pottsmodel_2.o core/community/walktrap/walktrap.o core/community/walktrap/walktrap_communities.o core/community/walktrap/walktrap_graph.o core/community/walktrap/walktrap_heap.o core/connectivity/cohesive_blocks.o core/connectivity/components.o core/connectivity/separators.o core/constructors/adjacency.o core/constructors/atlas.o core/constructors/basic_constructors.o core/constructors/de_bruijn.o core/constructors/famous.o core/constructors/full.o core/constructors/kautz.o core/constructors/lcf.o core/constructors/linegraph.o core/constructors/prufer.o core/constructors/regular.o core/core/array.o core/core/buckets.o core/core/cutheap.o core/core/dqueue.o core/core/error.o core/core/estack.o core/core/fixed_vectorlist.o core/core/grid.o core/core/heap.o core/core/indheap.o core/core/interruption.o core/core/marked_queue.o core/core/matrix.o core/core/memory.o core/core/printing.o core/core/progress.o core/core/psumtree.o core/core/set.o core/core/sparsemat.o core/core/spmatrix.o core/core/stack.o core/core/statusbar.o core/core/strvector.o core/core/trie.o core/core/vector.o core/core/vector_ptr.o core/flow/flow.o core/flow/st-cuts.o core/games/barabasi.o core/games/callaway_traits.o core/games/citations.o core/games/correlated.o core/games/degree_sequence.o core/games/degree_sequence_vl/gengraph_box_list.o core/games/degree_sequence_vl/gengraph_degree_sequence.o core/games/degree_sequence_vl/gengraph_graph_molloy_hash.o core/games/degree_sequence_vl/gengraph_graph_molloy_optimized.o core/games/degree_sequence_vl/gengraph_mr-connected.o core/games/degree_sequence_vl/gengraph_powerlaw.o core/games/degree_sequence_vl/gengraph_random.o core/games/dotproduct.o core/games/erdos_renyi.o core/games/establishment.o core/games/forestfire.o core/games/grg.o core/games/growing_random.o core/games/islands.o core/games/k_regular.o core/games/preference.o core/games/recent_degree.o core/games/sbm.o core/games/static_fitness.o core/games/tree.o core/games/watts_strogatz.o core/graph/adjlist.o core/graph/attributes.o core/graph/basic_query.o core/graph/cattributes.o core/graph/iterators.o core/graph/type_indexededgelist.o core/graph/visitors.o core/hrg/hrg.o core/hrg/hrg_types.o core/internal/glpk_support.o core/internal/hacks.o core/internal/lsap.o core/internal/qsort.o core/internal/qsort_r.o core/internal/zeroin.o core/io/dimacs.o core/io/dl-lexer.o core/io/dl-parser.o core/io/dl.o core/io/dot.o core/io/edgelist.o core/io/gml-lexer.o core/io/gml-parser.o core/io/gml-tree.o core/io/gml.o core/io/graphdb.o core/io/graphml.o core/io/leda.o core/io/lgl-lexer.o core/io/lgl-parser.o core/io/lgl.o core/io/ncol-lexer.o core/io/ncol-parser.o core/io/ncol.o core/io/pajek-lexer.o core/io/pajek-parser.o core/io/pajek.o core/isomorphism/bliss.o core/isomorphism/bliss/defs.o core/isomorphism/bliss/graph.o core/isomorphism/bliss/heap.o core/isomorphism/bliss/orbit.o core/isomorphism/bliss/partition.o core/isomorphism/bliss/uintseqhash.o core/isomorphism/bliss/utils.o core/isomorphism/isoclasses.o core/isomorphism/isomorphism_misc.o core/isomorphism/lad.o core/isomorphism/queries.o core/isomorphism/vf2.o core/layout/circular.o core/layout/davidson_harel.o core/layout/drl/DensityGrid.o core/layout/drl/DensityGrid_3d.o core/layout/drl/drl_graph.o core/layout/drl/drl_graph_3d.o core/layout/drl/drl_layout.o core/layout/drl/drl_layout_3d.o core/layout/drl/drl_parse.o core/layout/fruchterman_reingold.o core/layout/gem.o core/layout/graphopt.o core/layout/kamada_kawai.o core/layout/large_graph.o core/layout/layout_bipartite.o core/layout/layout_grid.o core/layout/layout_random.o core/layout/mds.o core/layout/merge_dla.o core/layout/merge_grid.o core/layout/reingold_tilford.o core/layout/sugiyama.o core/linalg/arpack.o core/linalg/blas.o core/linalg/eigen.o core/linalg/lapack.o core/math/bfgs.o core/math/complex.o core/math/utils.o core/misc/bipartite.o core/misc/chordality.o core/misc/cocitation.o core/misc/coloring.o core/misc/conversion.o core/misc/degree_sequence.o core/misc/embedding.o core/misc/feedback_arc_set.o core/misc/graphicality.o core/misc/matching.o core/misc/microscopic_update.o core/misc/mixing.o core/misc/motifs.o core/misc/other.o core/misc/scan.o core/misc/sir.o core/misc/spanning_trees.o core/operators/add_edge.o core/operators/complementer.o core/operators/compose.o core/operators/connect_neighborhood.o core/operators/contract.o core/operators/difference.o core/operators/disjoint_union.o core/operators/intersection.o core/operators/misc_internal.o core/operators/permute.o core/operators/rewire.o core/operators/rewire_edges.o core/operators/simplify.o core/operators/subgraph.o core/operators/union.o core/paths/all_shortest_paths.o core/paths/bellman_ford.o core/paths/dijkstra.o core/paths/distances.o core/paths/eulerian.o core/paths/histogram.o core/paths/johnson.o core/paths/random_walk.o core/paths/shortest_paths.o core/paths/simple_paths.o core/paths/unweighted.o core/properties/basic_properties.o core/properties/constraint.o core/properties/convergence_degree.o core/properties/dag.o core/properties/degrees.o core/properties/girth.o core/properties/loops.o core/properties/multiplicity.o core/properties/neighborhood.o core/properties/spectral.o core/properties/trees.o core/properties/triangles.o core/random/random.o core/scg/scg.o core/scg/scg_approximate_methods.o core/scg/scg_exact_scg.o core/scg/scg_kmeans.o core/scg/scg_optimal_method.o core/scg/scg_utils.o core/version.o vendor/cs/cs_add.o vendor/cs/cs_amd.o vendor/cs/cs_chol.o vendor/cs/cs_cholsol.o vendor/cs/cs_compress.o vendor/cs/cs_counts.o vendor/cs/cs_cumsum.o vendor/cs/cs_dfs.o vendor/cs/cs_dmperm.o vendor/cs/cs_droptol.o vendor/cs/cs_dropzeros.o vendor/cs/cs_dupl.o vendor/cs/cs_entry.o vendor/cs/cs_ereach.o vendor/cs/cs_etree.o vendor/cs/cs_fkeep.o vendor/cs/cs_gaxpy.o vendor/cs/cs_happly.o vendor/cs/cs_house.o vendor/cs/cs_ipvec.o vendor/cs/cs_leaf.o vendor/cs/cs_load.o vendor/cs/cs_lsolve.o vendor/cs/cs_ltsolve.o vendor/cs/cs_lu.o vendor/cs/cs_lusol.o vendor/cs/cs_malloc.o vendor/cs/cs_maxtrans.o vendor/cs/cs_multiply.o vendor/cs/cs_norm.o vendor/cs/cs_permute.o vendor/cs/cs_pinv.o vendor/cs/cs_post.o vendor/cs/cs_print.o vendor/cs/cs_pvec.o vendor/cs/cs_qr.o vendor/cs/cs_qrsol.o vendor/cs/cs_randperm.o vendor/cs/cs_reach.o vendor/cs/cs_scatter.o vendor/cs/cs_scc.o vendor/cs/cs_schol.o vendor/cs/cs_spsolve.o vendor/cs/cs_sqr.o vendor/cs/cs_symperm.o vendor/cs/cs_tdfs.o vendor/cs/cs_transpose.o vendor/cs/cs_updown.o vendor/cs/cs_usolve.o vendor/cs/cs_util.o vendor/cs/cs_utsolve.o vendor/mini-gmp/mini-gmp.o vendor/plfit/gss.o vendor/plfit/hzeta.o vendor/plfit/kolmogorov.o vendor/plfit/lbfgs.o vendor/plfit/mt.o vendor/plfit/options.o vendor/plfit/platform.o vendor/plfit/plfit.o vendor/plfit/plfit_error.o vendor/plfit/rbinom.o vendor/plfit/sampling.o vendor/arpack/dgetv0.o vendor/arpack/dlaqrb.o vendor/arpack/dmout.o vendor/arpack/dnaitr.o vendor/arpack/dnapps.o vendor/arpack/dnaup2.o vendor/arpack/dnaupd.o vendor/arpack/dnconv.o vendor/arpack/dneigh.o vendor/arpack/dneupd.o vendor/arpack/dngets.o vendor/arpack/dsaitr.o vendor/arpack/dsapps.o vendor/arpack/dsaup2.o vendor/arpack/dsaupd.o vendor/arpack/dsconv.o vendor/arpack/dseigt.o vendor/arpack/dsesrt.o vendor/arpack/dseupd.o vendor/arpack/dsgets.o vendor/arpack/dsortc.o vendor/arpack/dsortr.o vendor/arpack/dstatn.o vendor/arpack/dstats.o vendor/arpack/dstqrb.o vendor/arpack/dvout.o vendor/arpack/ivout.o vendor/arpack/second.o vendor/arpack/wrap.o vendor/simpleraytracer/Color.o vendor/simpleraytracer/Light.o vendor/simpleraytracer/Point.o vendor/simpleraytracer/RIgraphRay.o vendor/simpleraytracer/Ray.o vendor/simpleraytracer/RayTracer.o vendor/simpleraytracer/RayVector.o vendor/simpleraytracer/Shape.o vendor/simpleraytracer/Sphere.o vendor/simpleraytracer/Triangle.o vendor/simpleraytracer/unit_limiter.o vendor/uuid/R.o vendor/uuid/clear.o vendor/uuid/compare.o vendor/uuid/copy.o vendor/uuid/gen_uuid.o vendor/uuid/isnull.o vendor/uuid/pack.o vendor/uuid/parse.o vendor/uuid/unpack.o vendor/uuid/unparse.o rinterface.o rinterface_extra.o rrandom.o 
+-	ar rvs $@ $?
++	$(AR) rvs $@ $?
+ 
+ 
+ clean:
+--- a/src/rigraph/core/linalg/lapack.c
++++ b/src/rigraph/core/linalg/lapack.c
+@@ -156,7 +156,7 @@
+         IGRAPH_ERROR("Pivot vector length must match number of matrix rows.", IGRAPH_EINVAL);
+     }
+     igraphdgetrs_(&trans, &n, &nrhs, VECTOR(a->data), &lda, VECTOR(*ipiv),
+-                  VECTOR(b->data), &ldb, &info);
++                  VECTOR(b->data), &ldb, &info FCONE);
+ 
+     if (info < 0) {
+         switch (info) {
+@@ -433,7 +433,7 @@
+     igraphdsyevr_(&jobz, &range, &uplo, &n, &MATRIX(Acopy, 0, 0), &lda,
+                   &vl, &vu, &il, &iu, &abstol, &m, VECTOR(*myvalues),
+                   vectors ? &MATRIX(*vectors, 0, 0) : 0, &ldz, VECTOR(*mysupport),
+-                  VECTOR(work), &lwork, VECTOR(iwork), &liwork, &info);
++                  VECTOR(work), &lwork, VECTOR(iwork), &liwork, &info FCONE FCONE FCONE);
+ 
+     if (info != 0) {
+         IGRAPH_ERROR("Invalid argument to dsyevr in workspace query.", IGRAPH_EINVAL);
+@@ -447,7 +447,7 @@
+     igraphdsyevr_(&jobz, &range, &uplo, &n, &MATRIX(Acopy, 0, 0), &lda,
+                   &vl, &vu, &il, &iu, &abstol, &m, VECTOR(*myvalues),
+                   vectors ? &MATRIX(*vectors, 0, 0) : 0, &ldz, VECTOR(*mysupport),
+-                  VECTOR(work), &lwork, VECTOR(iwork), &liwork, &info);
++                  VECTOR(work), &lwork, VECTOR(iwork), &liwork, &info FCONE FCONE FCONE);
+ 
+     if (info != 0) {
+         IGRAPH_ERROR("Invalid argument to dsyevr in calculation.", IGRAPH_EINVAL);
+@@ -586,7 +586,7 @@
+                  VECTOR(*myreal), VECTOR(*myimag),
+                  vectorsleft  ? &MATRIX(*vectorsleft, 0, 0) : 0, &ldvl,
+                  vectorsright ? &MATRIX(*vectorsright, 0, 0) : 0, &ldvr,
+-                 VECTOR(work), &lwork, info);
++                 VECTOR(work), &lwork, info FCONE FCONE);
+ 
+     lwork = (int) VECTOR(work)[0];
+     IGRAPH_CHECK(igraph_vector_resize(&work, lwork));
+@@ -595,7 +595,7 @@
+                  VECTOR(*myreal), VECTOR(*myimag),
+                  vectorsleft  ? &MATRIX(*vectorsleft, 0, 0) : 0, &ldvl,
+                  vectorsright ? &MATRIX(*vectorsright, 0, 0) : 0, &ldvr,
+-                 VECTOR(work), &lwork, info);
++                 VECTOR(work), &lwork, info FCONE FCONE);
+ 
+     if (*info < 0) {
+         IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_ELAPACK);
+@@ -837,7 +837,7 @@
+                   ilo, ihi, VECTOR(*myscale), abnrm,
+                   rconde ? VECTOR(*rconde) : 0,
+                   rcondv ? VECTOR(*rcondv) : 0,
+-                  VECTOR(work), &lwork, VECTOR(iwork), info);
++                  VECTOR(work), &lwork, VECTOR(iwork), info FCONE FCONE FCONE FCONE);
+ 
+     lwork = (int) VECTOR(work)[0];
+     IGRAPH_CHECK(igraph_vector_resize(&work, lwork));
+@@ -849,7 +849,7 @@
+                   ilo, ihi, VECTOR(*myscale), abnrm,
+                   rconde ? VECTOR(*rconde) : 0,
+                   rcondv ? VECTOR(*rcondv) : 0,
+-                  VECTOR(work), &lwork, VECTOR(iwork), info);
++                  VECTOR(work), &lwork, VECTOR(iwork), info FCONE FCONE FCONE FCONE);
+ 
+     if (*info < 0) {
+         IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_ELAPACK);
+--- a/src/rigraph/core/linalg/lapack_internal.h
++++ b/src/rigraph/core/linalg/lapack_internal.h
+@@ -142,38 +142,48 @@
+     #define igraph_dlamc5_  dlamc5_
+ #endif
+ 
+-int igraphdgetrf_(int *m, int *n, igraph_real_t *a, int *lda, int *ipiv,
++/* Subroutines return nothing and take the lengths of their string arguments.
++ * WebAssembly checks the full signature of every call. */
++#ifdef HAVE_GFORTRAN
++    #define FCLEN , long int
++    #define FCONE , 1
++#else
++    #define FCLEN
++    #define FCONE
++#endif
++
++void igraphdgetrf_(int *m, int *n, igraph_real_t *a, int *lda, int *ipiv,
+                   int *info);
+-int igraphdgetrs_(char *trans, int *n, int *nrhs, igraph_real_t *a,
++void igraphdgetrs_(char *trans, int *n, int *nrhs, igraph_real_t *a,
+                   int *lda, int *ipiv, igraph_real_t *b, int *ldb,
+-                  int *info);
+-int igraphdgesv_(int *n, int *nrhs, igraph_real_t *a, int *lda,
++                  int *info FCLEN);
++void igraphdgesv_(int *n, int *nrhs, igraph_real_t *a, int *lda,
+                  int *ipiv, igraph_real_t *b, int *ldb, int *info);
+ 
+ igraph_real_t igraphdlapy2_(igraph_real_t *x, igraph_real_t *y);
+ 
+-int igraphdsyevr_(char *jobz, char *range, char *uplo, int *n,
++void igraphdsyevr_(char *jobz, char *range, char *uplo, int *n,
+                   igraph_real_t *a, int *lda, igraph_real_t *vl,
+                   igraph_real_t *vu, int * il, int *iu,
+                   igraph_real_t *abstol, int *m, igraph_real_t *w,
+                   igraph_real_t *z, int *ldz, int *isuppz,
+                   igraph_real_t *work, int *lwork, int *iwork,
+-                  int *liwork, int *info);
++                  int *liwork, int *info FCLEN FCLEN FCLEN);
+ 
+-int igraphdgeev_(char *jobvl, char *jobvr, int *n, igraph_real_t *a,
++void igraphdgeev_(char *jobvl, char *jobvr, int *n, igraph_real_t *a,
+                  int *lda, igraph_real_t *wr, igraph_real_t *wi,
+                  igraph_real_t *vl, int *ldvl, igraph_real_t *vr, int *ldvr,
+-                 igraph_real_t *work, int *lwork, int *info);
++                 igraph_real_t *work, int *lwork, int *info FCLEN FCLEN);
+ 
+-int igraphdgeevx_(char *balanc, char *jobvl, char *jobvr, char *sense,
++void igraphdgeevx_(char *balanc, char *jobvl, char *jobvr, char *sense,
+                   int *n, igraph_real_t *a, int *lda, igraph_real_t *wr,
+                   igraph_real_t *wi, igraph_real_t *vl, int *ldvl,
+                   igraph_real_t *vr, int *ldvr, int *ilo, int *ihi,
+                   igraph_real_t *scale, igraph_real_t *abnrm,
+                   igraph_real_t *rconde, igraph_real_t *rcondv,
+-                  igraph_real_t *work, int *lwork, int *iwork, int *info);
++                  igraph_real_t *work, int *lwork, int *iwork, int *info FCLEN FCLEN FCLEN FCLEN);
+ 
+-int igraphdgehrd_(int *n, int *ilo, int *ihi, igraph_real_t *A, int *lda,
++void igraphdgehrd_(int *n, int *ilo, int *ihi, igraph_real_t *A, int *lda,
+                   igraph_real_t *tau, igraph_real_t *work, int *lwork,
+                   int *info);
+ 
+--- a/src/rigraph/include/config.h
++++ b/src/rigraph/include/config.h
+@@ -10,6 +10,9 @@
+ 
+ /* Define to 1 if using the GNU Fortran compiler */
+ #undef HAVE_GFORTRAN
++#ifdef __EMSCRIPTEN__
++#define HAVE_GFORTRAN 1 /* flang passes string lengths the same way */
++#endif
+ 
+ /* Define to 1 if you have the GLPK library */
+ #undef HAVE_GLPK

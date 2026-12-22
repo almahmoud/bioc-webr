@@ -1,0 +1,36 @@
+--- a/src/Makevars.webr
++++ b/src/Makevars.webr
+@@ -5,13 +5,16 @@
+ PKG_CPPFLAGS=-I. -I../inst/include -I../../inst/include -I./src/common -D_R_INTERFACE
+ PKG_LIBS=-L./$(CUBATURE_DIR) -L./$(CUBA_DIR) -lcubature -lcuba
+ 
++## setjmp() has to match the build of webR.
++LONGJMP = -fwasm-exceptions -s SUPPORT_LONGJMP=wasm
++
+ ## Emscripten toolchain + flags for cubature_init.o
+ WASM_CC      = emcc
+ WASM_CXX     = em++
+ WASM_AR      = emar
+ WASM_RANLIB  = emranlib
+ WASM_ARFLAGS = -rv
+-WASM_CFLAGS  = $(CPPFLAGS) $(PKG_CPPFLAGS) $(R_INC_FLAG) $(CFLAGS) $(CPICFLAGS)
++WASM_CFLAGS  = $(CPPFLAGS) $(PKG_CPPFLAGS) $(R_INC_FLAG) $(CFLAGS) $(CPICFLAGS) $(LONGJMP)
+ 
+ $(SHLIB): Rcpp-cubature.o Rcpp-Cuba.o RcppExports.o cubature_init.o
+ 
+@@ -28,13 +31,13 @@
+ 
+ cubature.ts:
+ 	((cd $(CUBATURE_DIR) && \
+-	($(MAKE) libcubature.a CC="emcc" CXX="em++" AR="emar" RANLIB="emranlib" CFLAGS="$(CPPFLAGS) $(PKG_CPPFLAGS) $(R_INC_FLAG) $(CFLAGS) $(CPICFLAGS)"  ARFLAGS="-rv")) && \
++	($(MAKE) libcubature.a CC="emcc" CXX="em++" AR="emar" RANLIB="emranlib" CFLAGS="$(CPPFLAGS) $(PKG_CPPFLAGS) $(R_INC_FLAG) $(CFLAGS) $(CPICFLAGS) $(LONGJMP)"  ARFLAGS="-rv")) && \
+ 	touch $@)
+ 
+ cuba.ts:
+ 	((cd $(CUBA_DIR) && \
+ 	./configure $(R_CONFIGURE_FLAGS) && \
+-	$(MAKE) libcuba.a CC="emcc" CXX="em++" AR="emar" RANLIB="emranlib" CFLAGS="$(CPPFLAGS) $(PKG_CPPFLAGS) $(R_INC_FLAG) $(CFLAGS) $(CPICFLAGS)"  ARFLAGS="-rv") && \
++	$(MAKE) libcuba.a CC="emcc" CXX="em++" AR="emar" RANLIB="emranlib" CFLAGS="$(CPPFLAGS) $(PKG_CPPFLAGS) $(R_INC_FLAG) $(CFLAGS) $(CPICFLAGS) $(LONGJMP)"  ARFLAGS="-rv") && \
+ 	touch $@)
+ 
+ clean:

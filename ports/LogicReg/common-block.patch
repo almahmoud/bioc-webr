@@ -1,0 +1,14 @@
+--- a/src/external.f
++++ b/src/external.f
+@@ -1429,3 +1429,11 @@
+ c
+       return
+       end
++      block data zufbd
++c give the common block initialised storage: the WebAssembly object
++c format has no tentative (common) definitions.
++      double precision buff(607)
++      integer ptr
++      common /klotz0/buff,ptr
++      data buff /607*0.0d0/, ptr /0/
++      end

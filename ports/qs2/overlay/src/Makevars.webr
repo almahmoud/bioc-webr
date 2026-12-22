@@ -1,0 +1,16 @@
+# src/Makevars.in without TBB: qs2 then warns and uses one thread when
+# nthreads > 1. The TBB code waits forever for worker threads webR cannot start.
+PKG_CPPFLAGS = -DRCPP_USE_UNWIND_PROTECT -DRCPP_MASK_RF_ERROR -DRCPP_NO_RTTI -DRCPP_NO_SUGAR \
+  -I../inst/include -I../inst/include/qdata-cpp/include -I. \
+  -IZSTD -IZSTD/common -IZSTD/decompress -IZSTD/compress
+PKG_CXXFLAGS = -DRCPP_PARALLEL_USE_TBB=0
+PKG_LIBS = -L. -lQSZSTD
+LIBZSTD = ZSTD/zstd.o
+
+$(SHLIB): libQSZSTD.a
+
+libQSZSTD.a: $(LIBZSTD)
+	$(AR) rcs libQSZSTD.a $(LIBZSTD)
+
+$(LIBZSTD): PKG_CPPFLAGS += -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE= -DZDICTLIB_VISIBLE=
+$(LIBZSTD): PKG_CFLAGS += $(C_VISIBILITY)

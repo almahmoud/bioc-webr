@@ -1,0 +1,21 @@
+--- a/R/options.R
++++ b/R/options.R
+@@ -1213,7 +1213,7 @@
+ 	, gc=50
+ 	# define default parallel backend 
+ 	, parallel.backend= option_symlink('pbackend') # for backward compatibility
+-	, pbackend= if( parallel::detectCores() > 1 ) 'par' else 'seq'
++	, pbackend= if( isTRUE(parallel::detectCores() > 1) ) 'par' else 'seq'
+ 	# toogle verbosity
+ 	, verbose=FALSE
+ 	# toogle debug mode
+--- a/R/parallel.R
++++ b/R/parallel.R
+@@ -17,6 +17,7 @@
+ getMaxCores <- function(limit=TRUE){
+ 	#ceiling(parallel::detectCores()/2)
+ 	nt <- n <- parallel::detectCores()
++	if( is.na(n) ) nt <- n <- 1L # as in webR
+ 	# limit to number of cores specified in options if asked for
+ 	
+ 	if(n > 2) n <- 2
