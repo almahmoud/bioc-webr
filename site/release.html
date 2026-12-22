@@ -13,7 +13,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E6eFMKGOMzkNC8IV2/9hDreQpHv8h9IvVIChK1INuh8='; connect-src 'self' https://webr.bioconductor.org https://repo.r-wasm.org; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j8W4trrhlfIhJa6CHBilFQ4NAtgSc6datjPfu3Uo97k='; connect-src 'self' https://webr.bioconductor.org https://repo.r-wasm.org; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bioconductor @BIOC_VERSION@ packages for webR</title>
 <meta name="description" content="WebAssembly builds of the Bioconductor @BIOC_VERSION@ packages for R @R_VERSION@, installable from webR.">
@@ -299,6 +299,12 @@
       <a href="https://repo.r-wasm.org/">repo.r-wasm.org</a> or part of R.
       Dependencies that are missing or not installable are underlined.
     </p>
+    <p class="intro" id="cran-note" hidden>
+      The repository also has <span id="cran-count"></span> CRAN packages that
+      these need, some of them changed to work in webR:
+      <span id="cran-names"></span>. Their sources, with the changes, are in
+      <a href="/@BIOC_VERSION@/src/contrib/PACKAGES" data-path="src/contrib/PACKAGES">src/contrib</a>.
+    </p>
     <div class="controls">
       <div class="search">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m13.5 13.5 4 4" stroke-linecap="round"/></svg>
@@ -344,7 +350,7 @@
 
 <footer>
   <div class="wrap">
-    <span>Compiled from the Bioconductor @BIOC_VERSION@ sources for webR. CRAN dependencies install from repo.r-wasm.org.</span>
+    <span>Compiled from the Bioconductor @BIOC_VERSION@ sources for webR. Most CRAN dependencies install from repo.r-wasm.org.</span>
     <nav aria-label="Links">
       <a href="https://bioconductor.org/packages/@BIOC_VERSION@/bioc/">Bioconductor @BIOC_VERSION@</a>
       <a href="https://docs.r-wasm.org/webr/latest/">webR documentation</a>
@@ -481,7 +487,8 @@ function depNames(field) {
     .filter((s) => PKG_NAME.test(s) && s !== 'R');
 }
 
-// name -> { hard: Depends + Imports, all: Depends + Imports + LinkingTo, version }.
+// name -> { hard: Depends + Imports, all: Depends + Imports + LinkingTo, version,
+// cran: a CRAN package built here, for the ones repo.r-wasm.org lacks }.
 // Records whose name or version is malformed are dropped.
 function indexPackages(records) {
   const map = new Map();
@@ -489,7 +496,7 @@ function indexPackages(records) {
     if (!PKG_NAME.test(r.Package ?? '') || !PKG_VERSION.test(r.Version ?? '') || map.has(r.Package)) continue;
     const hard = [...new Set([...depNames(r.Depends), ...depNames(r.Imports)])];
     const all = [...new Set([...hard, ...depNames(r.LinkingTo)])];
-    map.set(r.Package, { version: r.Version, hard, all });
+    map.set(r.Package, { version: r.Version, hard, all, cran: r.Origin === 'CRAN' });
   }
   return map;
 }
@@ -831,7 +838,14 @@ async function main() {
     return;
   }
 
-  const names = [...bioc.keys()].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+  const fromCran = [...bioc.keys()].filter((n) => bioc.get(n).cran).sort(byName);
+  if (fromCran.length) {
+    $('cran-count').textContent = fromCran.length;
+    $('cran-names').textContent = fromCran.join(', ');
+    $('cran-note').hidden = false;
+  }
+  const names = [...bioc.keys()].filter((n) => !bioc.get(n).cran).sort(byName);
   rows = names.map((name, order) => ({
     name, order, key: name.toLowerCase(), info: bioc.get(name),
     state: 'pending', missing: [], bad: null, tr: null, cells: null,

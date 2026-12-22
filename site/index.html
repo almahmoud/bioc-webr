@@ -21,7 +21,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Px/9tCcnO4AQsxsZVj9KqbrfOin4JUzrYX2tenApBFE=' https://webr.r-wasm.org 'wasm-unsafe-eval' 'unsafe-eval'; worker-src blob:; connect-src 'self' https://webr.bioconductor.org https://webr.r-wasm.org https://repo.r-wasm.org; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h1p7h7pqQHa557A54GOmUIMAVIDDWFiv9sZkqsIdSpw=' https://webr.r-wasm.org 'wasm-unsafe-eval' 'unsafe-eval'; worker-src blob:; connect-src 'self' https://webr.bioconductor.org https://webr.r-wasm.org https://repo.r-wasm.org; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bioconductor packages for webR</title>
 <meta name="description" content="Bioconductor releases compiled to WebAssembly, installable from webR, with an R console that runs in the browser.">
@@ -510,7 +510,8 @@ async function packageCount(rel) {
     } catch { /* fall back to the uncompressed index */ }
   }
   text ??= await fetchText(`${indexDir(rel)}/PACKAGES`);
-  return (text.match(/^Package:/gm) ?? []).length;
+  // Origin marks the CRAN packages that a release's repository also holds.
+  return (text.match(/^Package:/gm) ?? []).length - (text.match(/^Origin: CRAN$/gm) ?? []).length;
 }
 
 // ---------------------------------------------------------------- snippets
