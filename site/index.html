@@ -21,7 +21,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MbMMIyCTckWD8xYjZ7hgoeobeg+c9fmaOlz3ILfSqzU=' https://webr.r-wasm.org 'wasm-unsafe-eval' 'unsafe-eval'; worker-src blob:; connect-src 'self' https://webr.bioconductor.org https://webr.r-wasm.org https://repo.r-wasm.org; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Px/9tCcnO4AQsxsZVj9KqbrfOin4JUzrYX2tenApBFE=' https://webr.r-wasm.org 'wasm-unsafe-eval' 'unsafe-eval'; worker-src blob:; connect-src 'self' https://webr.bioconductor.org https://webr.r-wasm.org https://repo.r-wasm.org; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bioconductor packages for webR</title>
 <meta name="description" content="Bioconductor releases compiled to WebAssembly, installable from webR, with an R console that runs in the browser.">
@@ -738,6 +738,17 @@ function append(kind, text) {
   outEl.append(el('span', { className: kind, textContent: text.endsWith('\n') ? text : text + '\n' }));
 }
 
+// R shows help in a pager program or a browser tab, and webR has neither, so
+// print it as text. R underlines help titles with an underscore and backspace.
+const HELP_OPTIONS = String.raw`options(
+  help_type = "text",
+  pager = function(files, header, title, delete.file) {
+    for (f in files) cat(gsub("_\b", "", readLines(f, warn = FALSE)), sep = "\n")
+    if (isTRUE(delete.file)) unlink(files)
+    invisible(NULL)
+  }
+)`;
+
 async function conditionMessage(obj) {
   try {
     const msg = await obj.get('message');
@@ -837,6 +848,7 @@ async function boot() {
     await w.init();
     if (mine !== generation) { w.close(); return; }
     await w.evalRVoid(`options(webr_pkg_repos = c(${reposFor(rel).map(rStr).join(', ')}))`);
+    await w.evalRVoid(HELP_OPTIONS);
     webR = w;
     setStatus('ready', 'Ready');
     runEl.disabled = false;

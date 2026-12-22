@@ -71,7 +71,8 @@ load packages built by another. See
 `https://webr.bioconductor.org/`. It is one self-contained file: it explains
 the repositories, lists the releases, and has an R console that loads webR
 from `webr.r-wasm.org` only when a visitor presses **Try R in this page**. The
-console runs editable R with text and plot output. Before each run it installs
+console runs editable R with text and plot output. `help()` and `?topic` print
+the help page as text. Before each run it installs
 every package named in a `library()`, `require()`, `requireNamespace()` or
 `pkg::` call, with `webr::install()` from the chosen release and
 `https://repo.r-wasm.org`.
