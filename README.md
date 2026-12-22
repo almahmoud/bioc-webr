@@ -74,7 +74,7 @@ The hosting has its own requirements, listed in
 ## Status
 
 - Bioconductor 3.23 and 3.24 are built with this stack and published, with
-  2239 and 2266 WebAssembly binaries. Releases 3.18 to 3.22 are served from
+  2239 and 2371 WebAssembly binaries. Releases 3.18 to 3.22 are served from
   the same hosting and carry no `BUILDINFO`.
 - The templates in `deploy/` match the running hosting. Their known
   limitations are listed in
